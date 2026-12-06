@@ -1,0 +1,3474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackatón IESA 2026 — Evaluación y Proyección en Vivo</title>
+    <style>
+        /* =========================================================================
+           VARIABLES Y PALETA OFICIAL HACKATÓN IESA 2026 (100% AUTÓNOMO, SIN CDNs)
+           ========================================================================= */
+        :root {
+            --iesa-deep: #102823;
+            --iesa-dark: #193C35;
+            --iesa-forest: #245047;
+            --iesa-sage: #3D7367;
+            --iesa-border: rgba(168, 213, 194, 0.22);
+            --iesa-text: #F4FBF8;
+            --iesa-muted: #B6D7CA;
+            --iesa-orange: #E86A17;
+            --iesa-gold: #D9B310;
+            --iesa-blue: #1E6BB8;
+            --iesa-coral: #E85D75;
+            --iesa-emerald: #10B981;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 12% 15%, rgba(36, 80, 71, 0.65) 0%, transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(30, 107, 184, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 80% 12%, rgba(232, 106, 23, 0.16) 0%, transparent 40%),
+                var(--iesa-deep);
+            color: var(--iesa-text);
+            min-height: 100vh;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(16, 40, 35, 0.7); }
+        ::-webkit-scrollbar-thumb { background: var(--iesa-forest); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--iesa-sage); }
+
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* =========================================================================
+           ENCABEZADO INSTITUCIONAL Y NAVEGACIÓN
+           ========================================================================= */
+        .topbar {
+            background: rgba(16, 40, 35, 0.94);
+            border-bottom: 1px solid var(--iesa-border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--iesa-forest), var(--iesa-sage));
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            color: #A7F3D0;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--iesa-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(10, 26, 22, 0.85);
+            padding: 5px;
+            border-radius: 16px;
+            border: 1px solid var(--iesa-border);
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--iesa-muted);
+            font-size: 0.84rem;
+            font-weight: 700;
+            padding: 9px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .tab-btn.active {
+            background: var(--iesa-forest);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #A7F3D0;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .sync-badge.offline {
+            background: rgba(217, 179, 16, 0.16);
+            color: #FDE68A;
+            border-color: rgba(217, 179, 16, 0.35);
+        }
+
+        .sync-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--iesa-emerald);
+        }
+
+        .sync-badge.offline .sync-dot {
+            background: var(--iesa-gold);
+        }
+
+        /* =========================================================================
+           BOTONES REUTILIZABLES
+           ========================================================================= */
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 9px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s ease, filter 0.18s ease, background-color 0.2s ease;
+            color: #fff;
+        }
+
+        .btn:hover { filter: brightness(1.08); }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-orange { background: var(--iesa-orange); box-shadow: 0 4px 14px rgba(232, 106, 23, 0.35); }
+        .btn-blue { background: var(--iesa-blue); box-shadow: 0 4px 14px rgba(30, 107, 184, 0.35); }
+        .btn-emerald { background: var(--iesa-emerald); color: #082019; font-weight: 800; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+        .btn-gold { background: var(--iesa-gold); color: #1A1600; font-weight: 800; }
+        .btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--iesa-border); color: var(--iesa-text); }
+        .btn-danger { background: rgba(232, 93, 117, 0.18); border: 1px solid rgba(232, 93, 117, 0.45); color: #FECDD3; }
+        .btn-suspense-on { background: var(--iesa-coral); color: #fff; box-shadow: 0 0 18px rgba(232, 93, 117, 0.5); }
+
+        /* =========================================================================
+           BARRA DE ESCENARIO (EQUIPO ACTUAL + SIMULACIÓN + RELOJ 3:00)
+           ========================================================================= */
+        .stage-bar {
+            margin-top: 18px;
+            background: rgba(25, 60, 53, 0.78);
+            border: 1px solid var(--iesa-border);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            display: grid;
+            grid-template-columns: 1.3fr auto auto;
+            gap: 16px;
+            align-items: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        @media (max-width: 1120px) {
+            .stage-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stage-selector-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stage-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .stage-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--iesa-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stage-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--iesa-orange);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        .votes-pill {
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(217, 179, 16, 0.16);
+            color: #FDE68A;
+            border: 1px solid rgba(217, 179, 16, 0.35);
+        }
+
+        .selector-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-select {
+            flex: 1;
+            min-width: 0;
+            background: var(--iesa-deep);
+            color: #fff;
+            border: 1px solid rgba(168, 213, 194, 0.35);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .team-select:focus {
+            border-color: var(--iesa-gold);
+        }
+
+        .sim-box, .timer-box {
+            background: rgba(16, 40, 35, 0.85);
+            border: 1px solid var(--iesa-border);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .timer-modes {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .timer-mode-btns {
+            display: flex;
+            gap: 5px;
+        }
+
+        .mode-pill {
+            border: none;
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--iesa-muted);
+        }
+
+        .mode-pill.active {
+            background: var(--iesa-orange);
+            color: #fff;
+        }
+
+        .timer-digits {
+            font-size: 1.85rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            background: rgba(0, 0, 0, 0.42);
+            padding: 4px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            letter-spacing: 0.02em;
+        }
+
+        .timer-urgent {
+            color: #FCA5A5;
+            border-color: var(--iesa-coral);
+            animation: pulseScale 0.9s infinite;
+        }
+
+        @keyframes pulseScale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        /* =========================================================================
+           PANELES Y TARJETAS DE AUDIENCIA
+           ========================================================================= */
+        .main-content {
+            padding: 22px 0 48px;
+        }
+
+        .hidden { display: none !important; }
+
+        .panel {
+            background: rgba(25, 60, 53, 0.76);
+            border: 1px solid var(--iesa-border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 820px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        .kpi-card {
+            background: rgba(25, 60, 53, 0.8);
+            border: 1px solid var(--iesa-border);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .kpi-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--iesa-muted);
+        }
+
+        .kpi-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .audience-grid {
+            display: grid;
+            grid-template-columns: 5fr 7fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .audience-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Tarjeta Equipo en Escenario */
+        .stage-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .live-badge {
+            background: var(--iesa-orange);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        .anon-dots-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--iesa-deep);
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--iesa-border);
+        }
+
+        .anon-dots {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .vote-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .vote-dot.filled {
+            background: var(--iesa-emerald);
+            border-color: #A7F3D0;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+        }
+
+        .team-hero-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .team-hero-sector {
+            font-size: 0.88rem;
+            color: var(--iesa-muted);
+            margin-top: 4px;
+            margin-bottom: 18px;
+        }
+
+        .score-banner {
+            background: var(--iesa-deep);
+            border: 1px solid rgba(217, 179, 16, 0.35);
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .big-score {
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: var(--iesa-gold);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .rank-badge-lg {
+            background: linear-gradient(135deg, var(--iesa-forest), var(--iesa-sage));
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 10px 18px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* Barras de criterios */
+        .criteria-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .crit-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 5px;
+        }
+
+        .crit-name {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .crit-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--iesa-deep);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Contenedor Radar SVG */
+        .radar-box {
+            background: rgba(16, 40, 35, 0.78);
+            border: 1px solid var(--iesa-border);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .radar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--iesa-muted);
+        }
+
+        .radar-legend {
+            display: flex;
+            gap: 12px;
+            font-size: 0.72rem;
+            text-transform: none;
+        }
+
+        /* Gráfico de Barras Horizontales en Vivo (SVG/HTML Nativo) */
+        .chart-card {
+            background: rgba(16, 40, 35, 0.82);
+            border: 1px solid var(--iesa-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .chart-filters {
+            display: flex;
+            background: var(--iesa-dark);
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid var(--iesa-border);
+            gap: 3px;
+        }
+
+        .filter-pill {
+            border: none;
+            background: transparent;
+            color: var(--iesa-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .filter-pill.active {
+            background: var(--iesa-orange);
+            color: #fff;
+        }
+
+        .bar-chart-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .vbar-item {
+            display: grid;
+            grid-template-columns: 36px 175px 1fr 48px;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        @media (max-width: 640px) {
+            .vbar-item {
+                grid-template-columns: 32px 115px 1fr 44px;
+                gap: 6px;
+            }
+        }
+
+        .vbar-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .vbar-item.is-active {
+            background: rgba(232, 106, 23, 0.18);
+            outline: 1px solid rgba(232, 106, 23, 0.5);
+        }
+
+        .vbar-rank {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 3px 0;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .vbar-rank.r1 { background: var(--iesa-gold); color: #1A1600; }
+        .vbar-rank.r2 { background: #CBD5E1; color: #0F172A; }
+        .vbar-rank.r3 { background: var(--iesa-emerald); color: #062219; }
+
+        .vbar-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vbar-track {
+            height: 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .vbar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .vbar-score {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            color: var(--iesa-gold);
+        }
+
+        /* Tabla de posiciones */
+        .table-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 180px;
+            background: var(--iesa-deep);
+            border: 1px solid var(--iesa-border);
+            color: #fff;
+            border-radius: 12px;
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        .search-input:focus { border-color: var(--iesa-gold); }
+
+        .leaderboard-scroll {
+            max-height: 440px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .lb-row {
+            background: rgba(16, 40, 35, 0.72);
+            border: 1px solid var(--iesa-border);
+            border-radius: 14px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .lb-row:hover {
+            border-color: rgba(217, 179, 16, 0.55);
+            background: rgba(36, 80, 71, 0.55);
+        }
+
+        .lb-row.active-row {
+            border-color: var(--iesa-orange);
+            background: rgba(232, 106, 23, 0.16);
+        }
+
+        .lb-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .lb-pos {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .lb-pos.top1 { background: var(--iesa-gold); color: #1A1600; }
+        .lb-pos.top2 { background: #CBD5E1; color: #0F172A; }
+        .lb-pos.top3 { background: var(--iesa-emerald); color: #052017; }
+
+        .lb-info { min-width: 0; }
+        .lb-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lb-sub {
+            font-size: 0.74rem;
+            color: var(--iesa-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .lb-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .lb-avg {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--iesa-gold);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lb-votes {
+            font-size: 0.72rem;
+            color: var(--iesa-muted);
+        }
+
+        /* =========================================================================
+           MODO SUSPENSO
+           ========================================================================= */
+        .suspense-screen {
+            text-align: center;
+            padding: 64px 24px;
+            border: 2px solid rgba(232, 93, 117, 0.55);
+            background: radial-gradient(circle at center, rgba(232, 93, 117, 0.14), rgba(16, 40, 35, 0.92));
+        }
+
+        .suspense-lock {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: rgba(232, 93, 117, 0.2);
+            border: 2px solid var(--iesa-coral);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        /* =========================================================================
+           VISTA 2: CONTROL DE JURADOS (PRIVADO)
+           ========================================================================= */
+        .scale-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--iesa-deep);
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--iesa-border);
+            margin-bottom: 20px;
+            font-size: 0.78rem;
+        }
+
+        .scale-chip {
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            font-weight: 700;
+        }
+
+        .judges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 1100px) {
+            .judges-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 680px) {
+            .judges-grid { grid-template-columns: 1fr; }
+        }
+
+        .judge-card {
+            background: rgba(16, 40, 35, 0.85);
+            border: 1px solid var(--iesa-border);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .judge-card.complete {
+            border-color: rgba(16, 185, 129, 0.55);
+        }
+
+        .judge-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--iesa-border);
+        }
+
+        .judge-name {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .judge-crit-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .judge-crit-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--iesa-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .score-btn-group {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+
+        .score-btn {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--iesa-muted);
+            border-radius: 9px;
+            padding: 7px 0;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .score-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+
+        .score-btn.selected {
+            background: var(--iesa-gold);
+            color: #1A1600;
+            border-color: #FEF08A;
+            box-shadow: 0 3px 10px rgba(217, 179, 16, 0.35);
+        }
+
+        /* =========================================================================
+           VISTA MÓVIL: BOLETA INDIVIDUAL DEL JURADO (TELÉFONOS / LAPTOPS)
+           ========================================================================= */
+        .mobile-ballot-wrap {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .judge-identity-select {
+            width: 100%;
+            background: var(--iesa-deep);
+            color: #fff;
+            border: 2px solid var(--iesa-gold);
+            border-radius: 14px;
+            padding: 13px 16px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            outline: none;
+            margin-top: 8px;
+        }
+
+        .mobile-crit-card {
+            background: rgba(16, 40, 35, 0.88);
+            border: 1px solid var(--iesa-border);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .mobile-score-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .mobile-score-btn {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border-radius: 14px;
+            padding: 12px 4px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: all 0.15s ease;
+        }
+
+        .mobile-score-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .mobile-score-btn.selected {
+            background: var(--iesa-gold);
+            color: #1A1600;
+            border-color: #FEF08A;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(217, 179, 16, 0.4);
+        }
+
+        .mobile-score-num {
+            font-size: 1.35rem;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .mobile-score-lbl {
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        /* =========================================================================
+           VISTA 3: CONFIGURACIÓN DE EQUIPOS (HASTA 40) Y JURADOS OFICIALES
+           ========================================================================= */
+        .config-judges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 900px) { .config-judges-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .config-judges-grid { grid-template-columns: 1fr; } }
+
+        .teams-manage-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 1080px) { .teams-manage-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 580px) { .teams-manage-grid { grid-template-columns: 1fr; } }
+
+        .team-edit-card {
+            background: rgba(16, 40, 35, 0.82);
+            border: 1px solid var(--iesa-border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-dark {
+            width: 100%;
+            background: rgba(10, 26, 22, 0.9);
+            border: 1px solid rgba(168, 213, 194, 0.25);
+            color: #fff;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .input-dark:focus { border-color: var(--iesa-gold); }
+
+        /* =========================================================================
+           MODALES Y NOTIFICACIONES TOAST
+           ========================================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.76);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 60;
+        }
+
+        .modal-card {
+            background: var(--iesa-dark);
+            border: 1px solid rgba(168, 213, 194, 0.35);
+            border-radius: 22px;
+            max-width: 540px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        .toast-stack {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            background: var(--iesa-forest);
+            border: 1px solid rgba(217, 179, 16, 0.5);
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================================
+         ENCABEZADO INSTITUCIONAL
+         ========================================================================= -->
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <div class="brand-badge" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">
+                        <span>Hackath<span style="color: var(--iesa-gold);">o</span>n IESA <span style="color: var(--iesa-orange);">2026</span></span>
+                        <span id="sync-status-badge" class="sync-badge offline">
+                            <span class="sync-dot"></span>
+                            <span id="sync-status-text">Conectando...</span>
+                        </span>
+                    </div>
+                    <div class="brand-sub">¡Impulsa tu idea de negocio! — Evaluación Multiusuario en Tiempo Real</div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" aria-label="Vistas del sistema">
+                <button id="tab-audiencia" class="tab-btn active" onclick="switchView('audiencia')">
+                    <span>📺 Pantalla Audiencia</span>
+                </button>
+                <button id="tab-jurado" class="tab-btn" onclick="switchView('jurado')">
+                    <span>🗳️ Votación Jurado</span>
+                </button>
+                <button id="tab-control" class="tab-btn" onclick="switchView('control')">
+                    <span>🎛️ Panel Moderador</span>
+                </button>
+                <button id="tab-equipos" class="tab-btn" onclick="switchView('equipos')">
+                    <span>⚙️ Equipos (<span id="nav-team-count">25</span>/40)</span>
+                </button>
+            </nav>
+
+            <div class="top-actions">
+                <button class="btn btn-gold" onclick="downloadStandaloneHtml()" title="Descargar esta aplicación en tu computadora para subirla a GitHub Pages">
+                    <span>⬇️ Descargar Web</span>
+                </button>
+                <button id="btn-cloud-config" class="btn btn-blue" onclick="openCloudModal()" title="Configurar conexión en tiempo real con Firebase sin editar código">
+                    <span>🔌 Conectar Nube (Firebase)</span>
+                </button>
+                <button id="btn-suspense" class="btn btn-ghost" onclick="toggleSuspenseMode()" title="Ocultar resultados a la audiencia en la recta final">
+                    <span id="suspense-label">👁️ Suspenso: OFF</span>
+                </button>
+                <button class="btn btn-emerald" onclick="exportToExcel()" title="Descargar resultados en formato Excel (.xls multi-hoja)">
+                    <span>📊 Exportar a Excel</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         MODAL DE CONEXIÓN EN LA NUBE (FIREBASE SIN EDITAR CÓDIGO)
+         ========================================================================= -->
+    <div id="cloud-modal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 600px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 1.2rem; font-weight: 800;">🔌 Conectar Nube en Tiempo Real (Firebase)</h3>
+                <button class="btn btn-ghost" style="padding: 4px 10px;" onclick="closeCloudModal()">✕</button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--iesa-muted); margin-bottom: 12px;">
+                Pega aquí el bloque <code>firebaseConfig</code> copiado desde la configuración de tu proyecto en Firebase (puede ser el fragmento completo <code>const firebaseConfig = { ... };</code> o solo las llaves <code>{ ... }</code>).
+            </p>
+            <textarea id="cloud-config-textarea" rows="8" class="input-dark" style="font-family: monospace; font-size: 0.78rem; resize: vertical;" placeholder='{
+  apiKey: "AIzaSy...",
+  authDomain: "tu-proyecto.firebaseapp.com",
+  projectId: "tu-proyecto",
+  storageBucket: "tu-proyecto.firebasestorage.app",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+}'></textarea>
+
+            <div id="shareable-cloud-link-box" class="hidden" style="margin-top: 14px; background: var(--iesa-deep); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 12px; padding: 12px;">
+                <div style="font-size: 0.74rem; font-weight: 800; color: #A7F3D0; margin-bottom: 6px;">
+                    🔗 Enlace Directo con Nube Activada (Envía este link a los jurados):
+                </div>
+                <div style="display: flex; gap: 6px;">
+                    <input id="shareable-cloud-url" class="input-dark" type="text" readonly style="font-size: 0.76rem; color: #FDE68A;">
+                    <button class="btn btn-emerald" style="white-space: nowrap;" onclick="copyCloudShareUrl()">📋 Copiar Link</button>
+                </div>
+                <p style="font-size: 0.71rem; color: var(--iesa-muted); margin-top: 6px;">
+                    Nota: Este enlace ya lleva tu configuración incrustada; al abrirlo en los teléfonos de los jurados se conectará automáticamente sin pedirles configurar nada.
+                </p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+                <button class="btn btn-danger" onclick="clearSavedCloudConfig()">Desconectar / Limpiar</button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-ghost" onclick="closeCloudModal()">Cerrar</button>
+                    <button class="btn btn-emerald" onclick="saveAndConnectCloudConfig()">💾 Guardar y Conectar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOASTS -->
+    <div id="toast-stack" class="toast-stack"></div>
+
+    <!-- =========================================================================
+         BARRA DE ESCENARIO (EQUIPO ACTUAL + SIMULACIÓN + RELOJ 3:00 MIN)
+         ========================================================================= -->
+    <div class="container">
+        <section class="stage-bar" aria-label="Control de escenario y reloj">
+            <div class="stage-selector-group">
+                <div class="stage-meta">
+                    <div class="stage-label">
+                        <span id="stage-team-num" class="stage-num">1</span>
+                        <span>Emprendimiento en Escenario</span>
+                    </div>
+                    <span id="stage-votes-pill" class="votes-pill">0 / 7 votos recibidos</span>
+                </div>
+                <div class="selector-row">
+                    <button class="btn btn-ghost" style="padding: 10px 12px;" onclick="prevTeam()" title="Emprendimiento anterior">◀</button>
+                    <select id="team-selector" class="team-select" onchange="selectTeam(this.value)"></select>
+                    <button class="btn btn-ghost" style="padding: 10px 12px;" onclick="nextTeam()" title="Siguiente emprendimiento">▶</button>
+                </div>
+            </div>
+
+            <div class="sim-box">
+                <div style="font-size: 0.72rem; font-weight: 800; color: var(--iesa-muted); text-transform: uppercase;">
+                    Pruebas:
+                </div>
+                <button class="btn btn-blue" onclick="simulateSingleLiveVote()" title="Simula la llegada del siguiente voto individual">
+                    <span>+1 Voto</span>
+                </button>
+                <button class="btn btn-orange" onclick="simulateProgressiveRound()" title="Simula en vivo todos los votos progresivos">
+                    <span>▶ Simular Ronda</span>
+                </button>
+            </div>
+
+            <div class="timer-box">
+                <div class="timer-modes">
+                    <div class="timer-mode-btns">
+                        <button id="btn-mode-pitch" class="mode-pill active" onclick="setTimerMode('pitch')">Pitch 3:00</button>
+                        <button id="btn-mode-feedback" class="mode-pill" onclick="setTimerMode('feedback')">Feedback 3:00</button>
+                    </div>
+                    <span id="timer-subtitle" style="font-size: 0.72rem; color: var(--iesa-muted);">Presentación máx. 3 min</span>
+                </div>
+                <div id="timer-display" class="timer-digits">03:00</div>
+                <div style="display: flex; gap: 5px;">
+                    <button id="btn-timer-toggle" class="btn btn-emerald" style="padding: 8px 12px;" onclick="toggleTimer()" title="Iniciar / Pausar">▶</button>
+                    <button class="btn btn-ghost" style="padding: 8px 11px;" onclick="resetTimer()" title="Reiniciar reloj a 03:00">↺</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================================================
+         CONTENIDO PRINCIPAL (4 VISTAS)
+         ========================================================================= -->
+    <main class="container main-content">
+
+        <!-- =====================================================================
+             VISTA 1: PANTALLA AUDIENCIA (ANÓNIMA + GRÁFICOS EN VIVO)
+             ===================================================================== -->
+        <div id="view-audiencia">
+            <!-- Pantalla Modo Suspenso -->
+            <div id="suspense-banner" class="panel suspense-screen hidden">
+                <div class="suspense-lock">🔒</div>
+                <span class="brand-pill" style="background: rgba(232, 93, 117, 0.2); color: #FECDD3; border-color: rgba(232, 93, 117, 0.5);">
+                    RECTA FINAL — MODO SUSPENSO ACTIVADO
+                </span>
+                <h2 style="font-size: 2.1rem; font-weight: 800; margin: 14px 0 8px;">Deliberación y Resultados Ocultos</h2>
+                <p style="max-width: 580px; margin: 0 auto 20px; color: var(--iesa-muted);">
+                    El jurado continúa evaluando los últimos emprendimientos en tiempo real. Los resultados consolidados y el podio final se revelarán al cierre de los pitches.
+                </p>
+                <div id="suspense-counter" style="display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--iesa-deep); border: 1px solid var(--iesa-border); font-weight: 800; color: var(--iesa-gold);">
+                    0 emprendimientos evaluados hasta el momento
+                </div>
+            </div>
+
+            <!-- Dashboard Público en Vivo -->
+            <div id="audience-dashboard">
+                <!-- 3 KPIs Globales -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: rgba(30, 107, 184, 0.22); color: #60A5FA;">👥</div>
+                        <div>
+                            <div class="kpi-label">Emprendimientos Evaluados</div>
+                            <div class="kpi-value"><span id="kpi-evaluated">0</span> <span id="kpi-total-teams" style="font-size: 1rem; color: var(--iesa-muted);">/ 25</span></div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: rgba(217, 179, 16, 0.22); color: var(--iesa-gold);">📊</div>
+                        <div>
+                            <div class="kpi-label">Promedio Global del Evento</div>
+                            <div class="kpi-value" style="color: var(--iesa-gold);"><span id="kpi-global-avg">0.00</span> <span style="font-size: 1rem; color: var(--iesa-muted);">/ 5.00</span></div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: rgba(232, 106, 23, 0.22); color: var(--iesa-orange);">🏆</div>
+                        <div style="min-width: 0;">
+                            <div class="kpi-label">Líder Actual</div>
+                            <div id="kpi-leader-name" style="font-size: 1.15rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px;">En espera de votos</div>
+                            <div id="kpi-leader-score" style="font-size: 0.8rem; color: #A7F3D0; font-weight: 700;">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Principal: Ficha Equipo en Escenario + Gráfico Ranking y Tabla -->
+                <div class="audience-grid">
+                    <!-- Columna Izquierda: Equipo en Escenario + Radar SVG Nativo -->
+                    <div class="panel">
+                        <div class="stage-card-header">
+                            <span class="live-badge"><span class="live-dot"></span> En Escenario</span>
+                            <div class="anon-dots-box" title="Progreso anónimo de votos del jurado">
+                                <div id="aud-vote-dots" class="anon-dots"></div>
+                                <span id="aud-votes-text" style="font-size: 0.78rem; font-weight: 800; color: #A7F3D0;">0 / 7 votos</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-track" style="height: 6px; margin-bottom: 14px;">
+                            <div id="aud-votes-bar" class="progress-fill" style="width: 0%; background: var(--iesa-emerald);"></div>
+                        </div>
+
+                        <h2 id="aud-team-name" class="team-hero-title">Emprendimiento 01</h2>
+                        <div id="aud-team-sector" class="team-hero-sector">Categoría del proyecto</div>
+
+                        <div class="score-banner">
+                            <div>
+                                <div class="kpi-label" style="margin-bottom: 4px;">Promedio General</div>
+                                <div style="display: flex; align-items: baseline; gap: 8px;">
+                                    <span id="aud-team-avg" class="big-score">0.00</span>
+                                    <span style="font-size: 1.15rem; font-weight: 700; color: var(--iesa-muted);">/ 5.00</span>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="kpi-label" style="margin-bottom: 4px;">Posición</div>
+                                <div id="aud-team-rank" class="rank-badge-lg">#—</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span class="kpi-label">Promedio Consolidado por Criterio</span>
+                            <span style="font-size: 0.72rem; color: var(--iesa-muted);">Escala 1.00 – 5.00</span>
+                        </div>
+
+                        <div id="aud-criteria-bars" class="criteria-list"></div>
+
+                        <!-- Gráfico Radial SVG Nativo -->
+                        <div class="radar-box">
+                            <div class="radar-header">
+                                <span>🕸️ Perfil Radar vs. Promedio Hackatón</span>
+                                <div class="radar-legend">
+                                    <span style="color: var(--iesa-gold);">● Equipo</span>
+                                    <span style="color: #38BDF8;">--- Global</span>
+                                </div>
+                            </div>
+                            <div id="radar-svg-container" style="width: 100%; display: flex; justify-content: center;"></div>
+                        </div>
+
+                        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--iesa-border); display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--iesa-muted);">
+                            <span>Votos consolidados anónimos</span>
+                            <strong style="color: #A7F3D0;">Desempate: Diseño de MVP</strong>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Gráfico de Barras en Vivo + Tabla Interactiva -->
+                    <div class="panel">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--iesa-border);">
+                            <div>
+                                <h2 style="font-size: 1.35rem; font-weight: 800;">🏆 Ranking Visual y Tabla en Vivo</h2>
+                                <p style="font-size: 0.78rem; color: var(--iesa-muted);">Actualización en tiempo real • Haz clic en cualquier equipo para proyectarlo</p>
+                            </div>
+                            <span class="brand-pill">Activos: <strong id="aud-active-count">25</strong> / 40</span>
+                        </div>
+
+                        <!-- Gráfico de Barras Horizontales en Tiempo Real -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <span class="kpi-label" style="color: #fff;">📊 Gráfico de Promedios en Vivo (0.00 – 5.00)</span>
+                                <div class="chart-filters">
+                                    <button id="chart-lim-10" class="filter-pill active" onclick="setChartLimit(10)">Top 10</button>
+                                    <button id="chart-lim-20" class="filter-pill" onclick="setChartLimit(20)">Top 20</button>
+                                    <button id="chart-lim-all" class="filter-pill" onclick="setChartLimit('all')">Todos</button>
+                                </div>
+                            </div>
+                            <div id="live-bar-chart" class="bar-chart-rows"></div>
+                        </div>
+
+                        <!-- Buscador y Filtro de Tabla -->
+                        <div class="table-controls">
+                            <input id="lb-search" class="search-input" type="text" placeholder="Buscar emprendimiento o sector..." oninput="setLeaderboardSearch(this.value)">
+                            <div class="chart-filters">
+                                <button id="lb-filter-all" class="filter-pill active" style="background: var(--iesa-forest); color: #fff;" onclick="setLeaderboardFilter('all')">Todos</button>
+                                <button id="lb-filter-eval" class="filter-pill" onclick="setLeaderboardFilter('evaluated')">Solo Evaluados</button>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de Posiciones -->
+                        <div id="leaderboard-list" class="leaderboard-scroll"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             VISTA MÓVIL: VOTACIÓN INDIVIDUAL DE JURADO (PARA TELÉFONOS / LAPTOPS)
+             ===================================================================== -->
+        <div id="view-jurado" class="hidden">
+            <div class="mobile-ballot-wrap">
+                <div class="panel" style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span class="brand-pill" style="background: rgba(30,107,184,0.22); color: #93C5FD; border-color: rgba(30,107,184,0.45);">
+                            BOLETA MÓVIL DEL JURADO
+                        </span>
+                        <span id="jurado-vote-status" class="votes-pill">Sin enviar</span>
+                    </div>
+
+                    <div style="margin-top: 14px;">
+                        <label for="jurado-identity-select" style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--iesa-muted);">
+                            1. Selecciona tu nombre como Jurado:
+                        </label>
+                        <select id="jurado-identity-select" class="judge-identity-select" onchange="selectCurrentJudge(this.value)"></select>
+                    </div>
+
+                    <div style="margin-top: 16px; background: var(--iesa-deep); border: 1px solid rgba(232,106,23,0.45); border-radius: 16px; padding: 14px 16px;">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--iesa-orange); letter-spacing: 0.05em;">
+                            🎤 Emprendimiento Evaluándose Ahora en Escenario
+                        </div>
+                        <div id="jurado-active-team-name" style="font-size: 1.45rem; font-weight: 900; color: #fff; margin-top: 4px;">
+                            Emprendimiento 01
+                        </div>
+                        <div id="jurado-active-team-sector" style="font-size: 0.82rem; color: var(--iesa-muted);">
+                            Categoría del proyecto
+                        </div>
+                    </div>
+                </div>
+
+                <div id="jurado-criteria-cards"></div>
+
+                <div class="panel" style="display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;">
+                    <div style="font-size: 0.84rem; color: var(--iesa-muted);">
+                        Tu promedio calculado para este equipo:
+                        <strong id="jurado-personal-avg" style="font-size: 1.35rem; color: var(--iesa-gold); margin-left: 6px;">0.00</strong> / 5.00
+                    </div>
+                    <button id="btn-submit-jurado-vote" class="btn btn-emerald" style="width: 100%; padding: 15px; font-size: 1.05rem; border-radius: 16px;" onclick="submitMobileJudgeVote()">
+                        ✅ Enviar / Actualizar Mi Voto en Vivo
+                    </button>
+                    <p style="font-size: 0.74rem; color: var(--iesa-muted);">
+                        Tus notas individuales son privadas. En la pantalla principal solo se refleja el promedio consolidado del jurado.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             VISTA 2: CONTROL DE JURADOS (PRIVADO DEL OPERADOR)
+             ===================================================================== -->
+        <div id="view-control" class="hidden">
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--iesa-border);">
+                    <div>
+                        <span class="brand-pill" style="background: rgba(232,106,23,0.18); color: #FDBA74; border-color: rgba(232,106,23,0.4);">
+                            PANEL PRIVADO DEL OPERADOR
+                        </span>
+                        <h2 style="font-size: 1.45rem; font-weight: 800; margin-top: 6px;">
+                            Boletas de los <span id="ctrl-judges-count">7</span> Jurados — <span id="ctrl-team-title" style="color: var(--iesa-gold);">Emprendimiento 01</span>
+                        </h2>
+                        <p style="font-size: 0.82rem; color: var(--iesa-muted);">
+                            Registra o simula las calificaciones del 1 al 5. En la Pantalla Audiencia solo se proyectan los promedios consolidados.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-orange" onclick="simulateAllActiveTeams()">⚡ Simular Todos los Equipos Activos</button>
+                        <button class="btn btn-danger" onclick="clearCurrentTeamVotes()">🧹 Limpiar Equipo Actual</button>
+                    </div>
+                </div>
+
+                <div class="scale-legend">
+                    <strong style="color: var(--iesa-gold); text-transform: uppercase;">Escala Oficial:</strong>
+                    <span class="scale-chip">1 = Deficiente</span>
+                    <span class="scale-chip">2 = Regular</span>
+                    <span class="scale-chip">3 = Bueno</span>
+                    <span class="scale-chip">4 = Muy bueno</span>
+                    <span class="scale-chip">5 = Excelente</span>
+                    <span style="margin-left: auto; font-weight: 800; color: #A7F3D0;">
+                        Promedio consolidado actual: <span id="ctrl-team-avg" style="color: var(--iesa-gold); font-size: 1.05rem;">0.00</span> / 5.00
+                    </span>
+                </div>
+
+                <div id="judges-matrix-grid" class="judges-grid"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             VISTA 3: CONFIGURACIÓN DE EQUIPOS (1-40) Y JURADOS OFICIALES
+             ===================================================================== -->
+        <div id="view-equipos" class="hidden" style="display: flex; flex-direction: column; gap: 22px;">
+            <!-- Panel de los Jurados -->
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 style="font-size: 1.25rem; font-weight: 800;">👨‍⚖️ Panel Oficial de Jurados (<span id="mgr-judges-count">7</span> activos)</h2>
+                        <p style="font-size: 0.8rem; color: var(--iesa-muted);">Añade, elimina o edita los nombres de los jurados. Los cambios se sincronizan en vivo con todos los teléfonos.</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="btn-add-judge" class="btn btn-emerald" onclick="addNewJudge()">+ Añadir Jurado</button>
+                        <button type="button" class="btn btn-gold" onclick="restoreOfficialJudges()">↺ Cargar Jurados Oficiales</button>
+                    </div>
+                </div>
+                <div id="judges-config-grid" class="config-judges-grid"></div>
+            </div>
+
+            <!-- Gestión de Emprendimientos (Hasta 40) -->
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--iesa-border);">
+                    <div>
+                        <h2 style="font-size: 1.35rem; font-weight: 800;">🚀 Emprendimientos Participantes (<span id="mgr-count-title">25</span> de 40 máx.)</h2>
+                        <p style="font-size: 0.8rem; color: var(--iesa-muted);">Ajusta la cantidad exacta entre 1 y 40 equipos, edita nombres o pega tu lista completa desde Excel.</p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 4px; background: var(--iesa-deep); padding: 4px 8px; border-radius: 12px; border: 1px solid var(--iesa-border);">
+                            <span style="font-size: 0.74rem; color: var(--iesa-muted); font-weight: 700; margin-right: 4px;">Fijar total:</span>
+                            <button class="filter-pill" style="background: rgba(255,255,255,0.1); color:#fff;" onclick="setExactTeamCount(25)">25</button>
+                            <button class="filter-pill" style="background: rgba(255,255,255,0.1); color:#fff;" onclick="setExactTeamCount(30)">30</button>
+                            <button class="filter-pill" style="background: rgba(255,255,255,0.1); color:#fff;" onclick="setExactTeamCount(35)">35</button>
+                            <button class="filter-pill" style="background: var(--iesa-blue); color:#fff;" onclick="setExactTeamCount(40)">40</button>
+                        </div>
+                        <button id="btn-add-team" class="btn btn-emerald" onclick="addNewTeam()">+ Agregar Emprendimiento</button>
+                        <button class="btn btn-gold" onclick="openBulkModal()">📋 Pegar Lista</button>
+                        <button class="btn btn-danger" onclick="resetAllData()">↺ Reiniciar Todo</button>
+                    </div>
+                </div>
+                <div id="teams-manage-grid" class="teams-manage-grid"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =========================================================================
+         MODAL DE PEGADO MASIVO DE LISTA (HASTA 40 EQUIPOS)
+         ========================================================================= -->
+    <div id="bulk-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 1.2rem; font-weight: 800;">📋 Pegar Lista de Emprendimientos (Máx. 40)</h3>
+                <button class="btn btn-ghost" style="padding: 4px 10px;" onclick="closeBulkModal()">✕</button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--iesa-muted); margin-bottom: 12px;">
+                Pega un emprendimiento por línea (puedes copiar una columna de Excel). Opcionalmente agrega el sector separado por coma (ej. <code>EcoAgua, Sostenibilidad</code>).
+            </p>
+            <textarea id="bulk-textarea" rows="10" class="input-dark" style="font-family: inherit; resize: vertical;" placeholder="Emprendimiento 01&#10;Emprendimiento 02&#10;Emprendimiento 03"></textarea>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-ghost" onclick="closeBulkModal()">Cancelar</button>
+                <button class="btn btn-emerald" onclick="processBulkImport()">Cargar Lista</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL DE CONFIRMACIÓN PERSONALIZADO
+         ========================================================================= -->
+    <div id="confirm-modal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 420px;">
+            <h3 id="confirm-title" style="font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">Confirmar acción</h3>
+            <p id="confirm-msg" style="font-size: 0.86rem; color: var(--iesa-muted); margin-bottom: 18px;">¿Estás seguro?</p>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button class="btn btn-ghost" onclick="closeConfirmModal()">Cancelar</button>
+                <button id="confirm-ok-btn" class="btn btn-orange">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =========================================================================
+           1. DATOS, CONSTANTES Y CONFIGURACIÓN FIREBASE MULTIUSUARIO
+           ========================================================================= */
+        const MAX_TEAMS = 40;
+        const MAX_JUDGES_LIMIT = 15;
+        const DEFAULT_TEAM_COUNT = 25;
+        const LOCAL_JUDGE_KEY = 'hackaton_iesa_2026_selected_judge';
+        const CUSTOM_FB_STORAGE_KEY = 'hackaton_iesa_2026_custom_firebase_cfg';
+
+        const PRECONFIGURED_FIREBASE = {
+            apiKey: "AIzaSyBsoTXjmXlmSOxInB5FddhJQ3y0vKoJVLo",
+            authDomain: "hackaton-iesa-2026.firebaseapp.com",
+            projectId: "hackaton-iesa-2026",
+            storageBucket: "hackaton-iesa-2026.firebasestorage.app",
+            messagingSenderId: "627222917423",
+            appId: "1:627222917423:web:59c08427689b8fdc6431da"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'hackaton-iesa-2026';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudSynced = false;
+        let unsubMetaListener = null;
+        let unsubVotesListener = null;
+
+        const OFFICIAL_JUDGES = [
+            'Luis Montero',
+            'Pedro Guerrero',
+            'Amaru Liendo',
+            'Mariana Martinez',
+            'Sandy Gómez',
+            'Blanca Samantha García',
+            'Jurado 7'
+        ];
+
+        const SCORE_LABELS = {
+            1: 'Deficiente',
+            2: 'Regular',
+            3: 'Bueno',
+            4: 'Muy bueno',
+            5: 'Excelente'
+        };
+
+        const CRITERIA = [
+            {
+                key: 'problema',
+                label: 'Problema / Necesidad Detectada',
+                short: 'Problema',
+                desc: 'Claridad del problema, respaldo con datos o testimonios, potencial de mercado y narrativa emotiva.',
+                color: '#E86A17'
+            },
+            {
+                key: 'solucion',
+                label: 'Solución Propuesta',
+                short: 'Solución',
+                desc: 'Presentación concisa y directa del producto o servicio, mostrando sus atributos principales y valor agregado.',
+                color: '#1E6BB8'
+            },
+            {
+                key: 'mvp',
+                label: 'Diseño de MVP',
+                short: 'Diseño MVP',
+                desc: 'Diseño de los experimentos realizables, hipótesis y posibles indicadores de éxito (solo diseño).',
+                color: '#10B981'
+            },
+            {
+                key: 'presentacion',
+                label: 'Presentación',
+                short: 'Presentación',
+                desc: 'Potencial general del emprendimiento y avance demostrado por el equipo.',
+                color: '#D9B310'
+            }
+        ];
+
+        const SAMPLE_SECTORS = [
+            'AgTech & Alimentos', 'FinTech Inclusiva', 'HealthTech', 'EdTech',
+            'Sostenibilidad & Clima', 'Logística & Movilidad', 'E-Commerce B2B',
+            'Energía Limpia', 'Turismo Inteligente', 'SaaS Empresarial'
+        ];
+
+        let appState = {
+            judges: [...OFFICIAL_JUDGES],
+            teams: createDefaultTeams(DEFAULT_TEAM_COUNT),
+            votes: {},
+            activeTeamId: 1,
+            suspenseMode: false,
+            currentView: 'audiencia',
+            selectedJudgeIdx: 0,
+            draftMobileVote: { problema: 0, solucion: 0, mvp: 0, presentacion: 0 },
+            chartLimit: 10,
+            lbSearch: '',
+            lbFilter: 'all'
+        };
+
+        let roundInterval = null;
+        let timerState = {
+            mode: 'pitch',
+            secondsLeft: 180,
+            running: false,
+            endTimestamp: null,
+            intervalId: null
+        };
+
+        /* =========================================================================
+           2. SINCRONIZACIÓN EN TIEMPO REAL CON FIRESTORE
+           ========================================================================= */
+        function createDefaultTeams(count) {
+            const arr = [];
+            for (let i = 1; i <= count; i++) {
+                const num = String(i).padStart(2, '0');
+                arr.push({
+                    id: i,
+                    name: 'Emprendimiento ' + num,
+                    sector: SAMPLE_SECTORS[(i - 1) % SAMPLE_SECTORS.length]
+                });
+            }
+            return arr;
+        }
+
+        function setSyncBadge(online, text) {
+            isCloudSynced = online;
+            const badge = document.getElementById('sync-status-badge');
+            const label = document.getElementById('sync-status-text');
+            if (!badge || !label) return;
+            badge.classList.toggle('offline', !online);
+            label.textContent = text;
+        }
+
+        function loadLocalJudgePreference() {
+            try {
+                const saved = localStorage.getItem(LOCAL_JUDGE_KEY);
+                if (saved !== null) {
+                    const idx = Number(saved);
+                    if (idx >= 0 && idx < MAX_JUDGES_LIMIT) {
+                        appState.selectedJudgeIdx = idx;
+                    }
+                }
+            } catch (e) { /* Ignorar */ }
+        }
+
+        function syncDraftFromStoredVote() {
+            const teamVotes = appState.votes[appState.activeTeamId] || {};
+            const existing = teamVotes[appState.selectedJudgeIdx];
+            if (existing) {
+                appState.draftMobileVote = {
+                    problema: Number(existing.problema || 0),
+                    solucion: Number(existing.solucion || 0),
+                    mvp: Number(existing.mvp || 0),
+                    presentacion: Number(existing.presentacion || 0)
+                };
+            } else {
+                appState.draftMobileVote = { problema: 0, solucion: 0, mvp: 0, presentacion: 0 };
+            }
+        }
+
+        function parseFirebaseConfigInput(rawText) {
+            if (!rawText || typeof rawText !== 'string') return null;
+            const startIdx = rawText.indexOf('{');
+            const endIdx = rawText.lastIndexOf('}');
+            if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) return null;
+
+            let objBlock = rawText.slice(startIdx, endIdx + 1);
+            objBlock = objBlock.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+            objBlock = objBlock.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+            objBlock = objBlock.replace(/:\s*'([^']*)'/g, ': "$1"');
+            objBlock = objBlock.replace(/,\s*}/g, '}');
+
+            try {
+                const parsed = JSON.parse(objBlock);
+                if (parsed && parsed.apiKey && parsed.projectId) {
+                    return parsed;
+                }
+            } catch (err) {
+                return null;
+            }
+            return null;
+        }
+
+        function resolveActiveFirebaseConfig() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const encodedFb = params.get('fb');
+                if (encodedFb) {
+                    const decodedJson = decodeURIComponent(escape(atob(encodedFb)));
+                    const parsed = JSON.parse(decodedJson);
+                    if (parsed && parsed.apiKey && parsed.projectId) {
+                        localStorage.setItem(CUSTOM_FB_STORAGE_KEY, JSON.stringify(parsed));
+                        return { config: parsed, source: 'url' };
+                    }
+                }
+            } catch (e) { /* Ignorar error de URL */ }
+
+            try {
+                const savedStr = localStorage.getItem(CUSTOM_FB_STORAGE_KEY);
+                if (savedStr) {
+                    const parsed = JSON.parse(savedStr);
+                    if (parsed && parsed.apiKey && parsed.projectId) {
+                        return { config: parsed, source: 'local' };
+                    }
+                }
+            } catch (e) { /* Ignorar */ }
+
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const parsed = JSON.parse(__firebase_config);
+                    if (parsed && parsed.apiKey) {
+                        return { config: parsed, source: 'env' };
+                    }
+                } catch (e) { /* Ignorar */ }
+            }
+
+            if (PRECONFIGURED_FIREBASE && PRECONFIGURED_FIREBASE.apiKey) {
+                return { config: PRECONFIGURED_FIREBASE, source: 'preconfigured' };
+            }
+
+            return null;
+        }
+
+        function downloadStandaloneHtml() {
+            try {
+                const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('⬇️ Archivo index.html descargado.');
+            } catch (e) {
+                showToast('⚠️ No se pudo descargar automáticamente. Usa Ctrl + S en tu teclado.');
+            }
+        }
+
+        function buildShareableCloudUrl(cfg) {
+            try {
+                const jsonStr = JSON.stringify(cfg);
+                const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+                const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                return `${baseUrl}?fb=${encodeURIComponent(encoded)}`;
+            } catch (e) {
+                return window.location.href;
+            }
+        }
+
+        function openCloudModal() {
+            const resolved = resolveActiveFirebaseConfig();
+            const textarea = document.getElementById('cloud-config-textarea');
+            const shareBox = document.getElementById('shareable-cloud-link-box');
+            const shareInput = document.getElementById('shareable-cloud-url');
+
+            if (resolved && resolved.config) {
+                textarea.value = JSON.stringify(resolved.config, null, 2);
+                shareBox.classList.remove('hidden');
+                shareInput.value = buildShareableCloudUrl(resolved.config);
+            } else {
+                textarea.value = '';
+                shareBox.classList.add('hidden');
+            }
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloud-modal').classList.add('hidden');
+        }
+
+        function copyCloudShareUrl() {
+            const input = document.getElementById('shareable-cloud-url');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('🔗 Enlace con nube activada copiado al portapapeles.');
+            } catch (e) {
+                showToast('Selecciona y copia el enlace manualmente.');
+            }
+        }
+
+        async function saveAndConnectCloudConfig() {
+            const raw = document.getElementById('cloud-config-textarea').value;
+            const parsed = parseFirebaseConfigInput(raw);
+            if (!parsed) {
+                showToast('⚠️ Formato inválido. Pega el objeto firebaseConfig completo con apiKey y projectId.');
+                return;
+            }
+
+            try {
+                localStorage.setItem(CUSTOM_FB_STORAGE_KEY, JSON.stringify(parsed));
+            } catch (e) { /* Ignorar */ }
+
+            const shareBox = document.getElementById('shareable-cloud-link-box');
+            const shareInput = document.getElementById('shareable-cloud-url');
+            shareBox.classList.remove('hidden');
+            shareInput.value = buildShareableCloudUrl(parsed);
+
+            showToast('Conectando con Firebase...');
+            await initFirebaseSync(parsed);
+        }
+
+        async function clearSavedCloudConfig() {
+            try {
+                localStorage.removeItem(CUSTOM_FB_STORAGE_KEY);
+            } catch (e) { /* Ignorar */ }
+            if (unsubMetaListener) { unsubMetaListener(); unsubMetaListener = null; }
+            if (unsubVotesListener) { unsubVotesListener(); unsubVotesListener = null; }
+            db = null;
+            auth = null;
+            currentUser = null;
+            setSyncBadge(false, 'Modo Local');
+            document.getElementById('cloud-config-textarea').value = '';
+            document.getElementById('shareable-cloud-link-box').classList.add('hidden');
+            showToast('Conexión en la nube desconectada (Modo Local activo).');
+        }
+
+        async function initFirebaseSync(overrideConfig = null) {
+            loadLocalJudgePreference();
+            syncDraftFromStoredVote();
+
+            if (unsubMetaListener) { unsubMetaListener(); unsubMetaListener = null; }
+            if (unsubVotesListener) { unsubVotesListener(); unsubVotesListener = null; }
+
+            try {
+                const resolved = overrideConfig
+                    ? { config: overrideConfig, source: 'manual' }
+                    : resolveActiveFirebaseConfig();
+
+                if (!resolved || !resolved.config) {
+                    setSyncBadge(false, 'Modo Local');
+                    renderAll();
+                    return;
+                }
+
+                const existingApps = getApps();
+                for (const existing of existingApps) {
+                    await deleteApp(existing);
+                }
+
+                const app = initializeApp(resolved.config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (resolved.source === 'env' && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) {
+                    setSyncBadge(false, 'Error auth Firebase');
+                    renderAll();
+                    return;
+                }
+
+                setSyncBadge(true, 'En vivo • Sincronizado');
+
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'hackaton_meta', 'state');
+                unsubMetaListener = onSnapshot(configDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        const prevTeamId = appState.activeTeamId;
+
+                        if (Array.isArray(data.judges) && data.judges.length >= 1) {
+                            const incomingJudges = data.judges.slice(0, MAX_JUDGES_LIMIT);
+                            let needsCloudFix = false;
+
+                            const nunziaIdx = incomingJudges.findIndex(j => j.trim().toLowerCase() === 'nunzia auletta');
+                            if (nunziaIdx !== -1) {
+                                incomingJudges.splice(nunziaIdx, 1);
+                                if (!incomingJudges.includes('Blanca Samantha García')) {
+                                    incomingJudges.push('Blanca Samantha García');
+                                }
+                                needsCloudFix = true;
+                            }
+
+                            appState.judges = incomingJudges;
+                            if (needsCloudFix) {
+                                pushMetaStateToCloud();
+                            }
+                            if (appState.selectedJudgeIdx >= appState.judges.length) {
+                                appState.selectedJudgeIdx = 0;
+                            }
+                        }
+                        if (Array.isArray(data.teams) && data.teams.length > 0) {
+                            appState.teams = data.teams.slice(0, MAX_TEAMS);
+                        }
+                        if (typeof data.activeTeamId === 'number') {
+                            appState.activeTeamId = data.activeTeamId;
+                        }
+                        if (typeof data.suspenseMode === 'boolean') {
+                            appState.suspenseMode = data.suspenseMode;
+                        }
+                        if (data.timer) {
+                            applyRemoteTimerState(data.timer);
+                        }
+                        if (prevTeamId !== appState.activeTeamId) {
+                            syncDraftFromStoredVote();
+                        }
+                        renderAll();
+                    } else {
+                        pushMetaStateToCloud();
+                    }
+                }, (err) => {
+                    console.error('Error listener estado:', err);
+                    setSyncBadge(false, 'Revisa reglas Firestore');
+                    showToast('⚠️ Error de permisos en Firestore. Verifica que esté en Modo de Prueba.');
+                });
+
+                const votesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'hackaton_votes');
+                unsubVotesListener = onSnapshot(votesColRef, (snapshot) => {
+                    const rebuiltVotes = {};
+                    snapshot.forEach((docSnap) => {
+                        const v = docSnap.data();
+                        if (v && typeof v.teamId === 'number' && typeof v.judgeIdx === 'number') {
+                            if (!rebuiltVotes[v.teamId]) rebuiltVotes[v.teamId] = {};
+                            rebuiltVotes[v.teamId][v.judgeIdx] = {
+                                problema: Number(v.problema || 0),
+                                solucion: Number(v.solucion || 0),
+                                mvp: Number(v.mvp || 0),
+                                presentacion: Number(v.presentacion || 0)
+                            };
+                        }
+                    });
+                    appState.votes = rebuiltVotes;
+                    syncDraftFromStoredVote();
+                    renderAll();
+                }, (err) => {
+                    console.error('Error listener votos:', err);
+                });
+
+            } catch (e) {
+                console.error('Fallo inicializando Firebase:', e);
+                setSyncBadge(false, 'Error de conexión');
+                showToast('⚠️ No se pudo conectar con Firebase.');
+                renderAll();
+            }
+        }
+
+        async function pushMetaStateToCloud() {
+            if (!db || !currentUser) return;
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'hackaton_meta', 'state');
+                await setDoc(configDocRef, {
+                    judges: appState.judges,
+                    teams: appState.teams,
+                    activeTeamId: appState.activeTeamId,
+                    suspenseMode: appState.suspenseMode,
+                    timer: {
+                        mode: timerState.mode,
+                        secondsLeft: timerState.secondsLeft,
+                        running: timerState.running,
+                        endTimestamp: timerState.endTimestamp || null
+                    },
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.error('Error guardando estado en nube:', e);
+            }
+        }
+
+        async function pushVoteToCloud(teamId, judgeIdx, voteObj) {
+            if (!db || !currentUser) return;
+            try {
+                const voteDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'hackaton_votes', `t${teamId}_j${judgeIdx}`);
+                await setDoc(voteDocRef, {
+                    teamId: Number(teamId),
+                    judgeIdx: Number(judgeIdx),
+                    judgeName: appState.judges[judgeIdx] || `Jurado ${judgeIdx + 1}`,
+                    problema: Number(voteObj.problema || 0),
+                    solucion: Number(voteObj.solucion || 0),
+                    mvp: Number(voteObj.mvp || 0),
+                    presentacion: Number(voteObj.presentacion || 0),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('Error guardando voto en nube:', e);
+            }
+        }
+
+        async function deleteVoteInCloud(teamId, judgeIdx) {
+            if (!db || !currentUser) return;
+            try {
+                const voteDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'hackaton_votes', `t${teamId}_j${judgeIdx}`);
+                await setDoc(voteDocRef, {
+                    teamId: Number(teamId),
+                    judgeIdx: Number(judgeIdx),
+                    problema: 0,
+                    solucion: 0,
+                    mvp: 0,
+                    presentacion: 0,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('Error limpiando voto en nube:', e);
+            }
+        }
+
+        function saveState() {
+            pushMetaStateToCloud();
+        }
+
+        function showToast(msg) {
+            const stack = document.getElementById('toast-stack');
+            const el = document.createElement('div');
+            el.className = 'toast-item';
+            el.textContent = msg;
+            stack.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2600);
+        }
+
+        /* =========================================================================
+           3. MOTOR DE CÁLCULO DE PROMEDIOS Y RANKING
+           ========================================================================= */
+        function getTeamStats(teamId) {
+            const teamVotes = appState.votes[teamId] || {};
+            const totalJudges = appState.judges.length;
+            let validCount = 0;
+            const sums = { problema: 0, solucion: 0, mvp: 0, presentacion: 0 };
+
+            for (let j = 0; j < totalJudges; j++) {
+                const v = teamVotes[j];
+                if (v && v.problema >= 1 && v.solucion >= 1 && v.mvp >= 1 && v.presentacion >= 1) {
+                    validCount++;
+                    sums.problema += Number(v.problema);
+                    sums.solucion += Number(v.solucion);
+                    sums.mvp += Number(v.mvp);
+                    sums.presentacion += Number(v.presentacion);
+                }
+            }
+
+            if (validCount === 0) {
+                return {
+                    votesCount: 0,
+                    criteriaAvg: { problema: 0, solucion: 0, mvp: 0, presentacion: 0 },
+                    overallAvg: 0
+                };
+            }
+
+            const criteriaAvg = {
+                problema: sums.problema / validCount,
+                solucion: sums.solucion / validCount,
+                mvp: sums.mvp / validCount,
+                presentacion: sums.presentacion / validCount
+            };
+
+            const overallAvg = (criteriaAvg.problema + criteriaAvg.solucion + criteriaAvg.mvp + criteriaAvg.presentacion) / 4;
+
+            return {
+                votesCount: validCount,
+                criteriaAvg,
+                overallAvg
+            };
+        }
+
+        function getRankedTeams() {
+            const items = appState.teams.map((team, idx) => ({
+                team,
+                originalIndex: idx,
+                stats: getTeamStats(team.id)
+            }));
+
+            items.sort((a, b) => {
+                const aHas = a.stats.votesCount > 0 ? 1 : 0;
+                const bHas = b.stats.votesCount > 0 ? 1 : 0;
+                if (aHas !== bHas) return bHas - aHas;
+                if (aHas === 0) return a.originalIndex - b.originalIndex;
+
+                if (Math.abs(b.stats.overallAvg - a.stats.overallAvg) > 0.0001) {
+                    return b.stats.overallAvg - a.stats.overallAvg;
+                }
+                if (Math.abs(b.stats.criteriaAvg.mvp - a.stats.criteriaAvg.mvp) > 0.0001) {
+                    return b.stats.criteriaAvg.mvp - a.stats.criteriaAvg.mvp;
+                }
+                if (Math.abs(b.stats.criteriaAvg.problema - a.stats.criteriaAvg.problema) > 0.0001) {
+                    return b.stats.criteriaAvg.problema - a.stats.criteriaAvg.problema;
+                }
+                return a.originalIndex - b.originalIndex;
+            });
+
+            return items.map((item, idx) => ({
+                ...item,
+                rank: item.stats.votesCount > 0 ? idx + 1 : null
+            }));
+        }
+
+        /* =========================================================================
+           4. VISTA 1: PANTALLA AUDIENCIA (GRÁFICOS EN VIVO Y RANKING ANÓNIMO)
+           ========================================================================= */
+        function setChartLimit(limit) {
+            appState.chartLimit = limit;
+            ['10', '20', 'all'].forEach(k => {
+                const btn = document.getElementById('chart-lim-' + k);
+                if (btn) btn.classList.toggle('active', String(limit) === k);
+            });
+            renderLiveBarChart();
+        }
+
+        function setLeaderboardSearch(val) {
+            appState.lbSearch = val || '';
+            renderLeaderboardList();
+        }
+
+        function setLeaderboardFilter(filter) {
+            appState.lbFilter = filter;
+            const btnAll = document.getElementById('lb-filter-all');
+            const btnEval = document.getElementById('lb-filter-eval');
+            if (btnAll) {
+                btnAll.classList.toggle('active', filter === 'all');
+                btnAll.style.background = filter === 'all' ? 'var(--iesa-forest)' : 'transparent';
+                btnAll.style.color = filter === 'all' ? '#fff' : 'var(--iesa-muted)';
+            }
+            if (btnEval) {
+                btnEval.classList.toggle('active', filter === 'evaluated');
+                btnEval.style.background = filter === 'evaluated' ? 'var(--iesa-forest)' : 'transparent';
+                btnEval.style.color = filter === 'evaluated' ? '#fff' : 'var(--iesa-muted)';
+            }
+            renderLeaderboardList();
+        }
+
+        function renderRadarSvg(teamCriteriaAvg, globalCriteriaAvg) {
+            const container = document.getElementById('radar-svg-container');
+            if (!container) return;
+
+            const size = 250;
+            const cx = size / 2;
+            const cy = size / 2;
+            const maxR = 78;
+
+            const axes = [
+                { key: 'problema', label: 'Problema', dx: 0, dy: -1, anchor: 'middle', labelDy: -10 },
+                { key: 'solucion', label: 'Solución', dx: 1, dy: 0, anchor: 'start', labelDy: 4 },
+                { key: 'mvp', label: 'Diseño MVP', dx: 0, dy: 1, anchor: 'middle', labelDy: 16 },
+                { key: 'presentacion', label: 'Presentación', dx: -1, dy: 0, anchor: 'end', labelDy: 4 }
+            ];
+
+            let gridPolys = '';
+            [1, 2, 3, 4, 5].forEach(level => {
+                const r = (level / 5) * maxR;
+                const pts = axes.map(a => `${(cx + a.dx * r).toFixed(1)},${(cy + a.dy * r).toFixed(1)}`).join(' ');
+                gridPolys += `<polygon points="${pts}" fill="none" stroke="rgba(182, 215, 202, 0.16)" stroke-width="1" />`;
+            });
+
+            let axisLines = '';
+            let axisLabels = '';
+            axes.forEach(a => {
+                const x2 = cx + a.dx * maxR;
+                const y2 = cy + a.dy * maxR;
+                axisLines += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(182, 215, 202, 0.25)" stroke-width="1" />`;
+                const lx = cx + a.dx * (maxR + 10);
+                const ly = cy + a.dy * (maxR + 10) + a.labelDy;
+                axisLabels += `<text x="${lx}" y="${ly}" fill="#B6D7CA" font-size="11" font-weight="700" text-anchor="${a.anchor}">${a.label}</text>`;
+            });
+
+            const globalPts = axes.map(a => {
+                const val = Math.max(0, Math.min(5, globalCriteriaAvg[a.key] || 0));
+                const r = (val / 5) * maxR;
+                return `${(cx + a.dx * r).toFixed(1)},${(cy + a.dy * r).toFixed(1)}`;
+            }).join(' ');
+
+            const teamCoords = axes.map(a => {
+                const val = Math.max(0, Math.min(5, teamCriteriaAvg[a.key] || 0));
+                const r = (val / 5) * maxR;
+                return { x: cx + a.dx * r, y: cy + a.dy * r };
+            });
+            const teamPts = teamCoords.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            const teamDots = teamCoords.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#D9B310" stroke="#102823" stroke-width="1.5" />`).join('');
+
+            container.innerHTML = `
+                <svg width="100%" height="230" viewBox="0 0 ${size} ${size}" style="max-width: 280px; overflow: visible;">
+                    ${gridPolys}
+                    ${axisLines}
+                    <polygon points="${globalPts}" fill="rgba(56, 189, 248, 0.14)" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="4 3" />
+                    <polygon points="${teamPts}" fill="rgba(217, 179, 16, 0.26)" stroke="#D9B310" stroke-width="2.5" />
+                    ${teamDots}
+                    ${axisLabels}
+                </svg>
+            `;
+        }
+
+        function renderLiveBarChart() {
+            const container = document.getElementById('live-bar-chart');
+            if (!container) return;
+
+            const ranked = getRankedTeams();
+            const evaluated = ranked.filter(r => r.stats.votesCount > 0);
+            const list = evaluated.length > 0 ? evaluated : ranked;
+            const limit = appState.chartLimit === 'all' ? list.length : Number(appState.chartLimit);
+            const sliced = list.slice(0, limit);
+
+            if (sliced.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--iesa-muted);">Sin emprendimientos configurados.</div>';
+                return;
+            }
+
+            container.innerHTML = sliced.map(item => {
+                const { team, stats, rank } = item;
+                const pct = Math.min(100, Math.max(0, (stats.overallAvg / 5) * 100));
+                const isActive = team.id === appState.activeTeamId;
+
+                let barColor = 'var(--iesa-sage)';
+                if (isActive) barColor = 'var(--iesa-orange)';
+                else if (rank === 1) barColor = 'var(--iesa-gold)';
+                else if (rank === 2) barColor = '#CBD5E1';
+                else if (rank === 3) barColor = 'var(--iesa-emerald)';
+
+                let rankClass = '';
+                if (rank === 1) rankClass = 'r1';
+                else if (rank === 2) rankClass = 'r2';
+                else if (rank === 3) rankClass = 'r3';
+
+                return `
+                    <div class="vbar-item ${isActive ? 'is-active' : ''}" onclick="selectTeam(${team.id})" title="Clic para proyectar ${escapeHtml(team.name)}">
+                        <div class="vbar-rank ${rankClass}">${rank ? '#' + rank : '—'}</div>
+                        <div class="vbar-name">${escapeHtml(team.name)}</div>
+                        <div class="vbar-track">
+                            <div class="vbar-fill" style="width: ${pct}%; background: ${barColor};"></div>
+                        </div>
+                        <div class="vbar-score">${stats.overallAvg.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboardList() {
+            const container = document.getElementById('leaderboard-list');
+            if (!container) return;
+
+            const totalJudges = appState.judges.length;
+            const ranked = getRankedTeams();
+            const query = appState.lbSearch.trim().toLowerCase();
+
+            const filtered = ranked.filter(item => {
+                if (appState.lbFilter === 'evaluated' && item.stats.votesCount === 0) return false;
+                if (query) {
+                    const matchName = item.team.name.toLowerCase().includes(query);
+                    const matchSector = item.team.sector.toLowerCase().includes(query);
+                    if (!matchName && !matchSector) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:24px; color:var(--iesa-muted);">No hay emprendimientos que coincidan con el filtro.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const { team, stats, rank } = item;
+                const isActive = team.id === appState.activeTeamId;
+                let topClass = '';
+                if (rank === 1) topClass = 'top1';
+                else if (rank === 2) topClass = 'top2';
+                else if (rank === 3) topClass = 'top3';
+
+                return `
+                    <div class="lb-row ${isActive ? 'active-row' : ''}" onclick="selectTeam(${team.id})">
+                        <div class="lb-left">
+                            <div class="lb-pos ${topClass}">${rank ? '#' + rank : '—'}</div>
+                            <div class="lb-info">
+                                <div class="lb-title">${escapeHtml(team.name)}</div>
+                                <div class="lb-sub">
+                                    <span>${escapeHtml(team.sector)}</span>
+                                    <span>• P: ${stats.criteriaAvg.problema.toFixed(1)}</span>
+                                    <span>• S: ${stats.criteriaAvg.solucion.toFixed(1)}</span>
+                                    <span>• MVP: ${stats.criteriaAvg.mvp.toFixed(1)}</span>
+                                    <span>• Pres: ${stats.criteriaAvg.presentacion.toFixed(1)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lb-right">
+                            <div class="lb-avg">${stats.overallAvg.toFixed(2)}</div>
+                            <div class="lb-votes">${stats.votesCount} / ${totalJudges} votos</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAudienceView() {
+            const ranked = getRankedTeams();
+            const evaluated = ranked.filter(r => r.stats.votesCount > 0);
+            const totalTeams = appState.teams.length;
+            const totalJudges = appState.judges.length;
+
+            document.getElementById('kpi-evaluated').textContent = evaluated.length;
+            document.getElementById('kpi-total-teams').textContent = `/ ${totalTeams}`;
+            document.getElementById('aud-active-count').textContent = totalTeams;
+
+            const globalAvg = evaluated.length > 0
+                ? evaluated.reduce((sum, r) => sum + r.stats.overallAvg, 0) / evaluated.length
+                : 0;
+            document.getElementById('kpi-global-avg').textContent = globalAvg.toFixed(2);
+
+            const globalCriteriaAvg = { problema: 0, solucion: 0, mvp: 0, presentacion: 0 };
+            if (evaluated.length > 0) {
+                evaluated.forEach(r => {
+                    globalCriteriaAvg.problema += r.stats.criteriaAvg.problema;
+                    globalCriteriaAvg.solucion += r.stats.criteriaAvg.solucion;
+                    globalCriteriaAvg.mvp += r.stats.criteriaAvg.mvp;
+                    globalCriteriaAvg.presentacion += r.stats.criteriaAvg.presentacion;
+                });
+                Object.keys(globalCriteriaAvg).forEach(k => {
+                    globalCriteriaAvg[k] /= evaluated.length;
+                });
+            }
+
+            if (evaluated.length > 0) {
+                const leader = evaluated[0];
+                document.getElementById('kpi-leader-name').textContent = leader.team.name;
+                document.getElementById('kpi-leader-score').textContent = `${leader.stats.overallAvg.toFixed(2)} / 5.00 (${leader.stats.votesCount}/${totalJudges} votos)`;
+            } else {
+                document.getElementById('kpi-leader-name').textContent = 'En espera de votos';
+                document.getElementById('kpi-leader-score').textContent = '—';
+            }
+
+            const activeEntry = ranked.find(r => r.team.id === appState.activeTeamId) || ranked[0];
+            if (activeEntry) {
+                const { team, stats, rank } = activeEntry;
+                document.getElementById('aud-team-name').textContent = team.name;
+                document.getElementById('aud-team-sector').textContent = team.sector;
+                document.getElementById('aud-team-avg').textContent = stats.overallAvg.toFixed(2);
+                document.getElementById('aud-team-rank').textContent = rank ? `#${rank}` : '#—';
+                document.getElementById('aud-votes-text').textContent = `${stats.votesCount} / ${totalJudges} votos`;
+                document.getElementById('aud-votes-bar').style.width = `${(stats.votesCount / totalJudges) * 100}%`;
+
+                let dotsHtml = '';
+                for (let i = 0; i < totalJudges; i++) {
+                    dotsHtml += `<span class="vote-dot ${i < stats.votesCount ? 'filled' : ''}"></span>`;
+                }
+                document.getElementById('aud-vote-dots').innerHTML = dotsHtml;
+
+                document.getElementById('aud-criteria-bars').innerHTML = CRITERIA.map(c => {
+                    const val = stats.criteriaAvg[c.key] || 0;
+                    const pct = (val / 5) * 100;
+                    return `
+                        <div>
+                            <div class="crit-row-top">
+                                <span class="crit-name">${c.label}</span>
+                                <span class="crit-val" style="color: ${c.color};">${val.toFixed(2)} <span style="font-size:0.75rem; color:var(--iesa-muted);">/ 5</span></span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: ${pct}%; background: ${c.color};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                renderRadarSvg(stats.criteriaAvg, globalCriteriaAvg);
+            }
+
+            renderLiveBarChart();
+            renderLeaderboardList();
+        }
+
+        /* =========================================================================
+           5. VISTA MÓVIL INDIVIDUAL DEL JURADO (TELÉFONOS / LAPTOPS)
+           ========================================================================= */
+        function renderMobileJudgeView() {
+            const selector = document.getElementById('jurado-identity-select');
+            if (!selector) return;
+
+            selector.innerHTML = appState.judges.map((name, idx) =>
+                `<option value="${idx}" ${idx === appState.selectedJudgeIdx ? 'selected' : ''}>Jurado ${idx + 1}: ${escapeHtml(name)}</option>`
+            ).join('');
+
+            const activeTeam = appState.teams.find(t => t.id === appState.activeTeamId) || appState.teams[0];
+            if (!activeTeam) return;
+
+            document.getElementById('jurado-active-team-name').textContent = activeTeam.name;
+            document.getElementById('jurado-active-team-sector').textContent = activeTeam.sector;
+
+            const storedTeamVotes = appState.votes[activeTeam.id] || {};
+            const myStoredVote = storedTeamVotes[appState.selectedJudgeIdx];
+            const isAlreadySent = myStoredVote && myStoredVote.problema >= 1 && myStoredVote.solucion >= 1 && myStoredVote.mvp >= 1 && myStoredVote.presentacion >= 1;
+
+            const statusEl = document.getElementById('jurado-vote-status');
+            if (isAlreadySent) {
+                statusEl.textContent = '✅ Voto registrado en vivo';
+                statusEl.style.background = 'rgba(16, 185, 129, 0.2)';
+                statusEl.style.color = '#A7F3D0';
+                statusEl.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+            } else {
+                statusEl.textContent = '⏳ Pendiente por votar';
+                statusEl.style.background = 'rgba(217, 179, 16, 0.16)';
+                statusEl.style.color = '#FDE68A';
+                statusEl.style.borderColor = 'rgba(217, 179, 16, 0.35)';
+            }
+
+            const draft = appState.draftMobileVote;
+            const cardsContainer = document.getElementById('jurado-criteria-cards');
+            cardsContainer.innerHTML = CRITERIA.map((c, idx) => {
+                const selectedVal = Number(draft[c.key] || 0);
+                let btnsHtml = '';
+                for (let s = 1; s <= 5; s++) {
+                    btnsHtml += `
+                        <button type="button"
+                            class="mobile-score-btn ${selectedVal === s ? 'selected' : ''}"
+                            onclick="setDraftMobileCriterion('${c.key}', ${s})">
+                            <span class="mobile-score-num">${s}</span>
+                            <span class="mobile-score-lbl">${SCORE_LABELS[s]}</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <div class="mobile-crit-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="font-size: 0.72rem; font-weight: 800; color: ${c.color}; text-transform: uppercase;">
+                                Criterio ${idx + 1} de 4
+                            </span>
+                            <span style="font-size: 0.78rem; font-weight: 800; color: ${selectedVal ? 'var(--iesa-gold)' : 'var(--iesa-muted)'};">
+                                ${selectedVal ? selectedVal + ' / 5 (' + SCORE_LABELS[selectedVal] + ')' : 'Toca una nota'}
+                            </span>
+                        </div>
+                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-top: 4px;">${c.label}</h3>
+                        <p style="font-size: 0.78rem; color: var(--iesa-muted); margin-top: 3px;">${c.desc}</p>
+                        <div class="mobile-score-grid">${btnsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const vals = [draft.problema, draft.solucion, draft.mvp, draft.presentacion].filter(v => v >= 1);
+            const personalAvg = vals.length === 4 ? (vals.reduce((a, b) => a + b, 0) / 4) : 0;
+            document.getElementById('jurado-personal-avg').textContent = personalAvg.toFixed(2);
+        }
+
+        function selectCurrentJudge(idx) {
+            appState.selectedJudgeIdx = Number(idx);
+            try {
+                localStorage.setItem(LOCAL_JUDGE_KEY, String(appState.selectedJudgeIdx));
+            } catch (e) { /* Ignorar */ }
+            syncDraftFromStoredVote();
+            renderMobileJudgeView();
+            showToast(`Perfil activo: ${appState.judges[appState.selectedJudgeIdx]}`);
+        }
+
+        function setDraftMobileCriterion(critKey, score) {
+            appState.draftMobileVote[critKey] = Number(score);
+            renderMobileJudgeView();
+        }
+
+        async function submitMobileJudgeVote() {
+            const d = appState.draftMobileVote;
+            if (!d.problema || !d.solucion || !d.mvp || !d.presentacion) {
+                showToast('⚠️ Por favor califica los 4 criterios (1 al 5) antes de enviar.');
+                return;
+            }
+            const teamId = appState.activeTeamId;
+            const judgeIdx = appState.selectedJudgeIdx;
+
+            if (!appState.votes[teamId]) appState.votes[teamId] = {};
+            appState.votes[teamId][judgeIdx] = { ...d };
+
+            renderAll();
+            await pushVoteToCloud(teamId, judgeIdx, d);
+            showToast(`✅ Voto de ${appState.judges[judgeIdx]} enviado en vivo.`);
+        }
+
+        /* =========================================================================
+           6. VISTA 2: CONTROL PRIVADO DE LOS JURADOS (MODERADOR)
+           ========================================================================= */
+        function renderControlView() {
+            const team = appState.teams.find(t => t.id === appState.activeTeamId) || appState.teams[0];
+            if (!team) return;
+
+            const stats = getTeamStats(team.id);
+            document.getElementById('ctrl-judges-count').textContent = appState.judges.length;
+            document.getElementById('ctrl-team-title').textContent = team.name;
+            document.getElementById('ctrl-team-avg').textContent = stats.overallAvg.toFixed(2);
+
+            const teamVotes = appState.votes[team.id] || {};
+            const grid = document.getElementById('judges-matrix-grid');
+
+            grid.innerHTML = appState.judges.map((judgeName, jIdx) => {
+                const jVote = teamVotes[jIdx] || {};
+                const isComplete = jVote.problema && jVote.solucion && jVote.mvp && jVote.presentacion;
+
+                const critHtml = CRITERIA.map(c => {
+                    const currentVal = Number(jVote[c.key] || 0);
+                    let btns = '';
+                    for (let score = 1; score <= 5; score++) {
+                        btns += `
+                            <button type="button"
+                                class="score-btn ${currentVal === score ? 'selected' : ''}"
+                                onclick="setJudgeCriterionScore(${team.id}, ${jIdx}, '${c.key}', ${score})">
+                                ${score}
+                            </button>
+                        `;
+                    }
+                    return `
+                        <div class="judge-crit-row">
+                            <div class="judge-crit-label">
+                                <span>${c.short}</span>
+                                <span style="color: ${currentVal ? 'var(--iesa-gold)' : 'var(--iesa-muted)'};">${currentVal ? currentVal + '/5' : 'Pendiente'}</span>
+                            </div>
+                            <div class="score-btn-group">${btns}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="judge-card ${isComplete ? 'complete' : ''}">
+                        <div class="judge-head">
+                            <div>
+                                <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--iesa-muted); font-weight: 700;">Jurado ${jIdx + 1}</div>
+                                <div class="judge-name">${escapeHtml(judgeName)}</div>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-blue" style="padding: 5px 9px; font-size: 0.74rem;" onclick="simulateSingleJudge(${team.id}, ${jIdx})" title="Simular voto de este jurado">✨</button>
+                                <button class="btn btn-ghost" style="padding: 5px 9px; font-size: 0.74rem;" onclick="clearSingleJudge(${team.id}, ${jIdx})" title="Limpiar boleta">✕</button>
+                            </div>
+                        </div>
+                        ${critHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setJudgeCriterionScore(teamId, judgeIdx, critKey, score) {
+            if (!appState.votes[teamId]) appState.votes[teamId] = {};
+            if (!appState.votes[teamId][judgeIdx]) {
+                appState.votes[teamId][judgeIdx] = { problema: 3, solucion: 3, mvp: 3, presentacion: 3 };
+            }
+            appState.votes[teamId][judgeIdx][critKey] = score;
+            if (teamId === appState.activeTeamId && judgeIdx === appState.selectedJudgeIdx) {
+                syncDraftFromStoredVote();
+            }
+            renderAll();
+            pushVoteToCloud(teamId, judgeIdx, appState.votes[teamId][judgeIdx]);
+        }
+
+        function generateRealisticVote() {
+            const base = Math.random() < 0.7 ? 4 : 3;
+            const pick = () => Math.min(5, Math.max(1, base + (Math.random() < 0.45 ? 1 : (Math.random() < 0.2 ? -1 : 0))));
+            return {
+                problema: pick(),
+                solucion: pick(),
+                mvp: pick(),
+                presentacion: pick()
+            };
+        }
+
+        function simulateSingleJudge(teamId, judgeIdx) {
+            if (!appState.votes[teamId]) appState.votes[teamId] = {};
+            const vote = generateRealisticVote();
+            appState.votes[teamId][judgeIdx] = vote;
+            if (teamId === appState.activeTeamId && judgeIdx === appState.selectedJudgeIdx) {
+                syncDraftFromStoredVote();
+            }
+            renderAll();
+            pushVoteToCloud(teamId, judgeIdx, vote);
+            showToast(`Voto registrado: ${appState.judges[judgeIdx]}`);
+        }
+
+        function clearSingleJudge(teamId, judgeIdx) {
+            if (appState.votes[teamId]) {
+                delete appState.votes[teamId][judgeIdx];
+                if (teamId === appState.activeTeamId && judgeIdx === appState.selectedJudgeIdx) {
+                    syncDraftFromStoredVote();
+                }
+                renderAll();
+                deleteVoteInCloud(teamId, judgeIdx);
+            }
+        }
+
+        function simulateSingleLiveVote() {
+            const teamId = appState.activeTeamId;
+            const totalJudges = appState.judges.length;
+            if (!appState.votes[teamId]) appState.votes[teamId] = {};
+            let targetJudge = -1;
+            for (let j = 0; j < totalJudges; j++) {
+                const v = appState.votes[teamId][j];
+                if (!v || !v.problema || !v.solucion || !v.mvp || !v.presentacion) {
+                    targetJudge = j;
+                    break;
+                }
+            }
+            if (targetJudge === -1) {
+                showToast(`Este emprendimiento ya tiene los ${totalJudges}/${totalJudges} votos completos.`);
+                return;
+            }
+            simulateSingleJudge(teamId, targetJudge);
+        }
+
+        function simulateProgressiveRound() {
+            if (roundInterval) {
+                clearInterval(roundInterval);
+                roundInterval = null;
+            }
+            const teamId = appState.activeTeamId;
+            const totalJudges = appState.judges.length;
+            appState.votes[teamId] = {};
+            for (let j = 0; j < totalJudges; j++) {
+                deleteVoteInCloud(teamId, j);
+            }
+            syncDraftFromStoredVote();
+            renderAll();
+
+            let idx = 0;
+            roundInterval = setInterval(() => {
+                if (idx >= totalJudges) {
+                    clearInterval(roundInterval);
+                    roundInterval = null;
+                    showToast(`¡Ronda completa! ${totalJudges}/${totalJudges} votos consolidados.`);
+                    return;
+                }
+                simulateSingleJudge(teamId, idx);
+                idx++;
+            }, 480);
+        }
+
+        function simulateAllActiveTeams() {
+            const totalJudges = appState.judges.length;
+            appState.teams.forEach(t => {
+                appState.votes[t.id] = {};
+                for (let j = 0; j < totalJudges; j++) {
+                    const vote = generateRealisticVote();
+                    appState.votes[t.id][j] = vote;
+                    pushVoteToCloud(t.id, j, vote);
+                }
+            });
+            syncDraftFromStoredVote();
+            renderAll();
+            showToast(`Simulados los ${totalJudges} votos para los ${appState.teams.length} equipos activos.`);
+        }
+
+        function clearCurrentTeamVotes() {
+            const teamId = appState.activeTeamId;
+            const totalJudges = appState.judges.length;
+            delete appState.votes[teamId];
+            for (let j = 0; j < totalJudges; j++) {
+                deleteVoteInCloud(teamId, j);
+            }
+            syncDraftFromStoredVote();
+            renderAll();
+            showToast('Votos del equipo actual reiniciados.');
+        }
+
+        /* =========================================================================
+           7. VISTA 3: GESTIÓN DE EQUIPOS (1 A 40) Y JURADOS DINÁMICOS
+           ========================================================================= */
+        function renderConfigView() {
+            document.getElementById('mgr-count-title').textContent = appState.teams.length;
+            document.getElementById('mgr-judges-count').textContent = appState.judges.length;
+
+            const addTeamBtn = document.getElementById('btn-add-team');
+            addTeamBtn.disabled = appState.teams.length >= MAX_TEAMS;
+            addTeamBtn.style.opacity = appState.teams.length >= MAX_TEAMS ? '0.5' : '1';
+
+            const addJudgeBtn = document.getElementById('btn-add-judge');
+            if (addJudgeBtn) {
+                addJudgeBtn.disabled = appState.judges.length >= MAX_JUDGES_LIMIT;
+                addJudgeBtn.style.opacity = appState.judges.length >= MAX_JUDGES_LIMIT ? '0.5' : '1';
+            }
+
+            // Jurados dinámicos
+            document.getElementById('judges-config-grid').innerHTML = appState.judges.map((name, idx) => `
+                <div class="team-edit-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="font-size: 0.72rem; font-weight: 800; color: var(--iesa-gold); text-transform: uppercase;">Jurado ${idx + 1}</label>
+                        ${appState.judges.length > 1 ? `<button class="btn btn-danger" style="padding: 2px 7px; font-size: 0.7rem;" onclick="removeJudge(${idx})" title="Eliminar jurado">✕</button>` : ''}
+                    </div>
+                    <input class="input-dark" type="text" value="${escapeHtml(name)}" onchange="updateJudgeName(${idx}, this.value)" placeholder="Nombre del jurado">
+                </div>
+            `).join('');
+
+            // Equipos
+            const totalJudges = appState.judges.length;
+            document.getElementById('teams-manage-grid').innerHTML = appState.teams.map((t, idx) => {
+                const stats = getTeamStats(t.id);
+                return `
+                    <div class="team-edit-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.74rem; font-weight: 800; color: var(--iesa-gold);">Pitch #${idx + 1}</span>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 0.7rem; color: var(--iesa-muted);">${stats.votesCount}/${totalJudges} votos</span>
+                                ${appState.teams.length > 1 ? `<button class="btn btn-danger" style="padding: 2px 7px; font-size: 0.7rem;" onclick="removeTeam(${t.id})" title="Eliminar equipo">✕</button>` : ''}
+                            </div>
+                        </div>
+                        <input class="input-dark" type="text" value="${escapeHtml(t.name)}" onchange="updateTeamField(${t.id}, 'name', this.value)" placeholder="Nombre del emprendimiento">
+                        <input class="input-dark" type="text" value="${escapeHtml(t.sector)}" style="font-size: 0.76rem; color: var(--iesa-muted);" onchange="updateTeamField(${t.id}, 'sector', this.value)" placeholder="Sector / Categoría">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addNewJudge() {
+            if (appState.judges.length >= MAX_JUDGES_LIMIT) {
+                showToast(`Máximo ${MAX_JUDGES_LIMIT} jurados permitidos.`);
+                return;
+            }
+            const nextNum = appState.judges.length + 1;
+            appState.judges.push(`Jurado ${nextNum}`);
+            saveState();
+            renderAll();
+            showToast(`✅ Jurado ${nextNum} añadido. Edita su nombre en el recuadro.`);
+        }
+
+        function removeJudge(idx) {
+            if (appState.judges.length <= 1) return;
+            const removedName = appState.judges[idx];
+            appState.judges.splice(idx, 1);
+
+            Object.keys(appState.votes).forEach(teamId => {
+                const oldMap = appState.votes[teamId] || {};
+                const newMap = {};
+                let newIndex = 0;
+                for (let j = 0; j < appState.judges.length + 1; j++) {
+                    if (j === idx) continue;
+                    if (oldMap[j]) {
+                        newMap[newIndex] = oldMap[j];
+                        pushVoteToCloud(Number(teamId), newIndex, oldMap[j]);
+                    } else {
+                        deleteVoteInCloud(Number(teamId), newIndex);
+                    }
+                    newIndex++;
+                }
+                deleteVoteInCloud(Number(teamId), appState.judges.length);
+                appState.votes[teamId] = newMap;
+            });
+
+            if (appState.selectedJudgeIdx >= appState.judges.length) {
+                appState.selectedJudgeIdx = 0;
+            }
+            syncDraftFromStoredVote();
+            saveState();
+            renderAll();
+            showToast(`Jurado eliminado: ${removedName}`);
+        }
+
+        function updateJudgeName(idx, val) {
+            const clean = val.trim();
+            if (clean) {
+                appState.judges[idx] = clean;
+                saveState();
+                renderAll();
+                showToast(`Nombre actualizado: ${clean}`);
+            }
+        }
+
+        function restoreOfficialJudges() {
+            appState.judges = [...OFFICIAL_JUDGES];
+            if (appState.selectedJudgeIdx >= appState.judges.length) {
+                appState.selectedJudgeIdx = 0;
+            }
+            pushMetaStateToCloud();
+            renderAll();
+            showToast('✅ Lista oficial actualizada (sin Nunzia Auletta).');
+        }
+
+        function updateTeamField(id, field, val) {
+            const team = appState.teams.find(t => t.id === id);
+            if (team && val.trim()) {
+                team[field] = val.trim();
+                saveState();
+                renderAll();
+            }
+        }
+
+        function addNewTeam() {
+            if (appState.teams.length >= MAX_TEAMS) {
+                showToast('Has alcanzado el límite máximo de 40 emprendimientos.');
+                return;
+            }
+            const nextId = appState.teams.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+            const num = String(appState.teams.length + 1).padStart(2, '0');
+            appState.teams.push({
+                id: nextId,
+                name: 'Emprendimiento ' + num,
+                sector: SAMPLE_SECTORS[appState.teams.length % SAMPLE_SECTORS.length]
+            });
+            saveState();
+            renderAll();
+            showToast(`Emprendimiento agregado (${appState.teams.length}/40).`);
+        }
+
+        function removeTeam(id) {
+            if (appState.teams.length <= 1) return;
+            appState.teams = appState.teams.filter(t => t.id !== id);
+            delete appState.votes[id];
+            if (appState.activeTeamId === id) {
+                appState.activeTeamId = appState.teams[0].id;
+            }
+            saveState();
+            renderAll();
+        }
+
+        function setExactTeamCount(targetCount) {
+            const count = Math.min(MAX_TEAMS, Math.max(1, targetCount));
+            const current = appState.teams.length;
+            if (count > current) {
+                let nextId = appState.teams.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+                for (let i = current + 1; i <= count; i++) {
+                    const num = String(i).padStart(2, '0');
+                    appState.teams.push({
+                        id: nextId++,
+                        name: 'Emprendimiento ' + num,
+                        sector: SAMPLE_SECTORS[(i - 1) % SAMPLE_SECTORS.length]
+                    });
+                }
+            } else if (count < current) {
+                const removed = appState.teams.slice(count);
+                removed.forEach(t => delete appState.votes[t.id]);
+                appState.teams = appState.teams.slice(0, count);
+                if (!appState.teams.some(t => t.id === appState.activeTeamId)) {
+                    appState.activeTeamId = appState.teams[0].id;
+                }
+            }
+            saveState();
+            renderAll();
+            showToast(`Lista ajustada a ${count} emprendimientos.`);
+        }
+
+        function openBulkModal() {
+            const lines = appState.teams.map(t => `${t.name}, ${t.sector}`).join('\n');
+            document.getElementById('bulk-textarea').value = lines;
+            document.getElementById('bulk-modal').classList.remove('hidden');
+        }
+
+        function closeBulkModal() {
+            document.getElementById('bulk-modal').classList.add('hidden');
+        }
+
+        function processBulkImport() {
+            const raw = document.getElementById('bulk-textarea').value;
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, MAX_TEAMS);
+            if (lines.length === 0) {
+                showToast('Ingresa al menos un nombre de emprendimiento.');
+                return;
+            }
+            appState.teams = lines.map((line, idx) => {
+                const parts = line.split(/\t|,/);
+                const name = (parts[0] || `Emprendimiento ${idx + 1}`).trim();
+                const sector = (parts[1] || SAMPLE_SECTORS[idx % SAMPLE_SECTORS.length]).trim();
+                return { id: idx + 1, name, sector };
+            });
+            appState.votes = {};
+            appState.activeTeamId = 1;
+            saveState();
+            closeBulkModal();
+            renderAll();
+            showToast(`Se cargaron ${appState.teams.length} emprendimientos.`);
+        }
+
+        function resetAllData() {
+            openConfirmModal(
+                'Reiniciar todos los datos',
+                'Se borrarán todas las calificaciones registradas en la nube y se restaurarán los 25 equipos iniciales.',
+                () => {
+                    const oldTeams = [...appState.teams];
+                    const totalJudges = appState.judges.length;
+                    oldTeams.forEach(t => {
+                        for (let j = 0; j < totalJudges; j++) {
+                            deleteVoteInCloud(t.id, j);
+                        }
+                    });
+                    appState.judges = [...OFFICIAL_JUDGES];
+                    appState.teams = createDefaultTeams(DEFAULT_TEAM_COUNT);
+                    appState.votes = {};
+                    appState.activeTeamId = 1;
+                    syncDraftFromStoredVote();
+                    saveState();
+                    renderAll();
+                    showToast('Sistema reiniciado por completo.');
+                }
+            );
+        }
+
+        /* =========================================================================
+           8. NAVEGACIÓN, SELECTORES, MODO SUSPENSO Y TEMPORIZADOR 3:00
+           ========================================================================= */
+        function switchView(view) {
+            appState.currentView = view;
+            ['audiencia', 'jurado', 'control', 'equipos'].forEach(v => {
+                const viewEl = document.getElementById('view-' + v);
+                const tabEl = document.getElementById('tab-' + v);
+                if (viewEl) viewEl.classList.toggle('hidden', v !== view);
+                if (tabEl) tabEl.classList.toggle('active', v === view);
+            });
+            renderAll();
+        }
+
+        function selectTeam(id) {
+            appState.activeTeamId = Number(id);
+            syncDraftFromStoredVote();
+            saveState();
+            renderAll();
+        }
+
+        function prevTeam() {
+            const idx = appState.teams.findIndex(t => t.id === appState.activeTeamId);
+            const prevIdx = idx <= 0 ? appState.teams.length - 1 : idx - 1;
+            selectTeam(appState.teams[prevIdx].id);
+        }
+
+        function nextTeam() {
+            const idx = appState.teams.findIndex(t => t.id === appState.activeTeamId);
+            const nextIdx = (idx + 1) % appState.teams.length;
+            selectTeam(appState.teams[nextIdx].id);
+        }
+
+        function toggleSuspenseMode() {
+            appState.suspenseMode = !appState.suspenseMode;
+            saveState();
+            updateSuspenseUI();
+            showToast(appState.suspenseMode ? 'Modo Suspenso ACTIVADO en pantalla.' : 'Resultados visibles nuevamente.');
+        }
+
+        function updateSuspenseUI() {
+            const banner = document.getElementById('suspense-banner');
+            const dash = document.getElementById('audience-dashboard');
+            const btn = document.getElementById('btn-suspense');
+            const lbl = document.getElementById('suspense-label');
+            const counter = document.getElementById('suspense-counter');
+
+            const evaluatedCount = appState.teams.filter(t => getTeamStats(t.id).votesCount > 0).length;
+            if (counter) {
+                counter.textContent = `${evaluatedCount} de ${appState.teams.length} emprendimientos evaluados hasta el momento`;
+            }
+
+            if (appState.suspenseMode) {
+                if (banner) banner.classList.remove('hidden');
+                if (dash) dash.classList.add('hidden');
+                if (btn) btn.classList.add('btn-suspense-on');
+                if (lbl) lbl.textContent = '🔒 Suspenso: ON';
+            } else {
+                if (banner) banner.classList.add('hidden');
+                if (dash) dash.classList.remove('hidden');
+                if (btn) btn.classList.remove('btn-suspense-on');
+                if (lbl) lbl.textContent = '👁️ Suspenso: OFF';
+            }
+        }
+
+        function applyRemoteTimerState(remoteTimer) {
+            if (!remoteTimer) return;
+            timerState.mode = remoteTimer.mode || 'pitch';
+            document.getElementById('btn-mode-pitch').classList.toggle('active', timerState.mode === 'pitch');
+            document.getElementById('btn-mode-feedback').classList.toggle('active', timerState.mode === 'feedback');
+            document.getElementById('timer-subtitle').textContent =
+                timerState.mode === 'pitch' ? 'Presentación máx. 3 min' : 'Feedback del jurado máx. 3 min';
+
+            if (timerState.intervalId) {
+                clearInterval(timerState.intervalId);
+                timerState.intervalId = null;
+            }
+
+            if (remoteTimer.running && remoteTimer.endTimestamp) {
+                timerState.running = true;
+                timerState.endTimestamp = remoteTimer.endTimestamp;
+                document.getElementById('btn-timer-toggle').textContent = '⏸';
+                const tick = () => {
+                    const rem = Math.max(0, Math.ceil((timerState.endTimestamp - Date.now()) / 1000));
+                    timerState.secondsLeft = rem;
+                    updateTimerDisplay();
+                    if (rem <= 0) {
+                        pauseTimer(false);
+                    }
+                };
+                tick();
+                timerState.intervalId = setInterval(tick, 500);
+            } else {
+                timerState.running = false;
+                timerState.endTimestamp = null;
+                timerState.secondsLeft = typeof remoteTimer.secondsLeft === 'number' ? remoteTimer.secondsLeft : 180;
+                document.getElementById('btn-timer-toggle').textContent = '▶';
+                updateTimerDisplay();
+            }
+        }
+
+        function setTimerMode(mode) {
+            pauseTimer(false);
+            timerState.mode = mode;
+            timerState.secondsLeft = 180;
+            timerState.endTimestamp = null;
+            document.getElementById('btn-mode-pitch').classList.toggle('active', mode === 'pitch');
+            document.getElementById('btn-mode-feedback').classList.toggle('active', mode === 'feedback');
+            document.getElementById('timer-subtitle').textContent =
+                mode === 'pitch' ? 'Presentación máx. 3 min' : 'Feedback del jurado máx. 3 min';
+            updateTimerDisplay();
+            pushMetaStateToCloud();
+        }
+
+        function toggleTimer() {
+            if (timerState.running) {
+                pauseTimer(true);
+            } else {
+                timerState.running = true;
+                timerState.endTimestamp = Date.now() + timerState.secondsLeft * 1000;
+                document.getElementById('btn-timer-toggle').textContent = '⏸';
+                pushMetaStateToCloud();
+                timerState.intervalId = setInterval(() => {
+                    const rem = Math.max(0, Math.ceil((timerState.endTimestamp - Date.now()) / 1000));
+                    timerState.secondsLeft = rem;
+                    updateTimerDisplay();
+                    if (rem <= 0) {
+                        pauseTimer(true);
+                        showToast(`¡Tiempo de ${timerState.mode === 'pitch' ? 'Pitch' : 'Feedback'} finalizado!`);
+                    }
+                }, 500);
+            }
+        }
+
+        function pauseTimer(syncToCloud = true) {
+            timerState.running = false;
+            timerState.endTimestamp = null;
+            if (timerState.intervalId) {
+                clearInterval(timerState.intervalId);
+                timerState.intervalId = null;
+            }
+            document.getElementById('btn-timer-toggle').textContent = '▶';
+            if (syncToCloud) pushMetaStateToCloud();
+        }
+
+        function resetTimer() {
+            pauseTimer(false);
+            timerState.secondsLeft = 180;
+            timerState.endTimestamp = null;
+            updateTimerDisplay();
+            pushMetaStateToCloud();
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(timerState.secondsLeft / 60)).padStart(2, '0');
+            const secs = String(timerState.secondsLeft % 60).padStart(2, '0');
+            const el = document.getElementById('timer-display');
+            el.textContent = `${mins}:${secs}`;
+            el.classList.toggle('timer-urgent', timerState.secondsLeft <= 30 && timerState.secondsLeft > 0);
+        }
+
+        /* =========================================================================
+           9. EXPORTACIÓN NATIVA A EXCEL MULTI-HOJA (SPREADSHEETML .XLS SIN CDNs)
+           ========================================================================= */
+        function xmlEscape(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function exportToExcel() {
+            const ranked = getRankedTeams();
+            const evaluated = ranked.filter(r => r.stats.votesCount > 0);
+            const totalJudges = appState.judges.length;
+            const globalAvg = evaluated.length
+                ? evaluated.reduce((s, r) => s + r.stats.overallAvg, 0) / evaluated.length
+                : 0;
+
+            let rankingRowsXml = `
+                <Row ss:Height="26">
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Posición</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Emprendimiento</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Sector / Categoría</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Votos Recibidos</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Problema / Necesidad (1-5)</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Solución Propuesta (1-5)</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Diseño de MVP (1-5)</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Presentación (1-5)</Data></Cell>
+                    <Cell ss:StyleID="Header"><Data ss:Type="String">Promedio General</Data></Cell>
+                </Row>
+            `;
+
+            ranked.forEach(item => {
+                const { team, stats, rank } = item;
+                rankingRowsXml += `
+                    <Row ss:Height="21">
+                        <Cell ss:StyleID="Center"><Data ss:Type="String">${rank ? '#' + rank : 'Pendiente'}</Data></Cell>
+                        <Cell ss:StyleID="Bold"><Data ss:Type="String">${xmlEscape(team.name)}</Data></Cell>
+                        <Cell><Data ss:Type="String">${xmlEscape(team.sector)}</Data></Cell>
+                        <Cell ss:StyleID="Center"><Data ss:Type="String">${stats.votesCount} / ${totalJudges}</Data></Cell>
+                        <Cell ss:StyleID="Num"><Data ss:Type="Number">${stats.criteriaAvg.problema.toFixed(2)}</Data></Cell>
+                        <Cell ss:StyleID="Num"><Data ss:Type="Number">${stats.criteriaAvg.solucion.toFixed(2)}</Data></Cell>
+                        <Cell ss:StyleID="Num"><Data ss:Type="Number">${stats.criteriaAvg.mvp.toFixed(2)}</Data></Cell>
+                        <Cell ss:StyleID="Num"><Data ss:Type="Number">${stats.criteriaAvg.presentacion.toFixed(2)}</Data></Cell>
+                        <Cell ss:StyleID="ScoreHighlight"><Data ss:Type="Number">${stats.overallAvg.toFixed(2)}</Data></Cell>
+                    </Row>
+                `;
+            });
+
+            const judgesXml = appState.judges.map((j, i) => `
+                <Row ss:Height="20">
+                    <Cell ss:StyleID="Bold"><Data ss:Type="String">Jurado ${i + 1}</Data></Cell>
+                    <Cell><Data ss:Type="String">${xmlEscape(j)}</Data></Cell>
+                </Row>
+            `).join('');
+
+            const top3Xml = [0, 1, 2].map(idx => {
+                const entry = evaluated[idx];
+                return `
+                    <Row ss:Height="20">
+                        <Cell ss:StyleID="Bold"><Data ss:Type="String">${idx + 1}° Lugar</Data></Cell>
+                        <Cell><Data ss:Type="String">${entry ? xmlEscape(entry.team.name) : 'Pendiente'}</Data></Cell>
+                        <Cell ss:StyleID="Num"><Data ss:Type="Number">${entry ? entry.stats.overallAvg.toFixed(2) : 0}</Data></Cell>
+                    </Row>
+                `;
+            }).join('');
+
+            const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" ss:Size="11"/>
+  </Style>
+  <Style ss:ID="Header">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#193C35" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="Title">
+   <Font ss:FontName="Calibri" ss:Size="14" ss:Bold="1" ss:Color="#193C35"/>
+  </Style>
+  <Style ss:ID="Bold">
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/>
+  </Style>
+  <Style ss:ID="Center">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="Num">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <NumberFormat ss:Format="0.00"/>
+  </Style>
+  <Style ss:ID="ScoreHighlight">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#102823"/>
+   <Interior ss:Color="#FEF08A" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="0.00"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Ranking_Consolidado">
+  <Table>
+   <Column ss:Width="75"/>
+   <Column ss:Width="210"/>
+   <Column ss:Width="165"/>
+   <Column ss:Width="105"/>
+   <Column ss:Width="145"/>
+   <Column ss:Width="145"/>
+   <Column ss:Width="135"/>
+   <Column ss:Width="135"/>
+   <Column ss:Width="130"/>
+   ${rankingRowsXml}
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Resumen_Evento">
+  <Table>
+   <Column ss:Width="210"/>
+   <Column ss:Width="240"/>
+   <Column ss:Width="120"/>
+   <Row ss:Height="26">
+    <Cell ss:StyleID="Title"><Data ss:Type="String">Acta Consolidada — Hackatón IESA 2026</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:StyleID="Bold"><Data ss:Type="String">Total Emprendimientos Activos:</Data></Cell>
+    <Cell><Data ss:Type="Number">${appState.teams.length}</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:StyleID="Bold"><Data ss:Type="String">Emprendimientos Evaluados:</Data></Cell>
+    <Cell><Data ss:Type="Number">${evaluated.length}</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:StyleID="Bold"><Data ss:Type="String">Total Jurados Oficiales:</Data></Cell>
+    <Cell><Data ss:Type="Number">${totalJudges}</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:StyleID="Bold"><Data ss:Type="String">Promedio Global del Evento:</Data></Cell>
+    <Cell ss:StyleID="Num"><Data ss:Type="Number">${globalAvg.toFixed(2)}</Data></Cell>
+   </Row>
+   <Row ss:Height="14"/>
+   <Row ss:Height="24">
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Podio Actual</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Emprendimiento</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Promedio</Data></Cell>
+   </Row>
+   ${top3Xml}
+   <Row ss:Height="14"/>
+   <Row ss:Height="24">
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Rol</Data></Cell>
+    <Cell ss:StyleID="Header"><Data ss:Type="String">Nombre del Jurado Oficial</Data></Cell>
+   </Row>
+   ${judgesXml}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+            const blob = new Blob([workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Resultados_Hackaton_IESA_2026.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Archivo Excel descargado: Resultados_Hackaton_IESA_2026.xls');
+        }
+
+        /* =========================================================================
+           10. UTILIDADES Y RENDER GENERAL
+           ========================================================================= */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let pendingConfirmAction = null;
+        function openConfirmModal(title, msg, onAccept) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            pendingConfirmAction = onAccept;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') {
+                pendingConfirmAction();
+            }
+            closeConfirmModal();
+        });
+
+        function renderStageBar() {
+            const totalJudges = appState.judges.length;
+            document.getElementById('nav-team-count').textContent = appState.teams.length;
+            const selector = document.getElementById('team-selector');
+            selector.innerHTML = appState.teams.map((t, idx) => {
+                const st = getTeamStats(t.id);
+                return `<option value="${t.id}" ${t.id === appState.activeTeamId ? 'selected' : ''}>#${idx + 1} — ${escapeHtml(t.name)} (${st.votesCount}/${totalJudges} votos • ${st.overallAvg.toFixed(2)})</option>`;
+            }).join('');
+
+            const activeIdx = appState.teams.findIndex(t => t.id === appState.activeTeamId);
+            const activeStats = getTeamStats(appState.activeTeamId);
+            document.getElementById('stage-team-num').textContent = activeIdx >= 0 ? activeIdx + 1 : 1;
+            document.getElementById('stage-votes-pill').textContent = `${activeStats.votesCount} / ${totalJudges} votos recibidos`;
+        }
+
+        function renderAll() {
+            renderStageBar();
+            updateSuspenseUI();
+            renderAudienceView();
+            renderMobileJudgeView();
+            renderControlView();
+            renderConfigView();
+        }
+
+        Object.assign(window, {
+            switchView,
+            selectTeam,
+            prevTeam,
+            nextTeam,
+            toggleSuspenseMode,
+            exportToExcel,
+            downloadStandaloneHtml,
+            openCloudModal,
+            closeCloudModal,
+            copyCloudShareUrl,
+            saveAndConnectCloudConfig,
+            clearSavedCloudConfig,
+            simulateSingleLiveVote,
+            simulateProgressiveRound,
+            setTimerMode,
+            toggleTimer,
+            resetTimer,
+            setChartLimit,
+            setLeaderboardSearch,
+            setLeaderboardFilter,
+            selectCurrentJudge,
+            setDraftMobileCriterion,
+            submitMobileJudgeVote,
+            simulateAllActiveTeams,
+            clearCurrentTeamVotes,
+            setJudgeCriterionScore,
+            simulateSingleJudge,
+            clearSingleJudge,
+            addNewJudge,
+            removeJudge,
+            restoreOfficialJudges,
+            updateJudgeName,
+            setExactTeamCount,
+            addNewTeam,
+            removeTeam,
+            updateTeamField,
+            openBulkModal,
+            closeBulkModal,
+            processBulkImport,
+            resetAllData,
+            closeConfirmModal
+        });
+
+        window.onload = function () {
+            updateTimerDisplay();
+            initFirebaseSync();
+        };
+    </script>
+</body>
+</html>
